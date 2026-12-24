@@ -1,0 +1,50 @@
+name: Verify Lawn Framework
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check access to the private toolkit dependency
+        env:
+          HAS_TOOLKIT_TOKEN: ${{ secrets.LAWN_TOOLKIT_READ_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOOLKIT_TOKEN" != true ]; then
+            echo '::error::Configure LAWN_TOOLKIT_READ_TOKEN with contents:read for os-medusa/lawn-toolkit.'
+            exit 1
+          fi
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: os-medusa/lawn-toolkit
+          ref: 05facb22b33c24c1bb4f5f166d25b420b448a989
+          path: .ci-deps/lawn-toolkit
+          fetch-depth: 0
+          token: ${{ secrets.LAWN_TOOLKIT_READ_TOKEN }}
+          persist-credentials: false
+      - name: Use verified local toolkit checkout
+        run: |
+          test "$(git -C .ci-deps/lawn-toolkit rev-parse HEAD)" = 05facb22b33c24c1bb4f5f166d25b420b448a989
+          git config --global url."file://$GITHUB_WORKSPACE/.ci-deps/lawn-toolkit".insteadOf https://github.com/os-medusa/lawn-toolkit
+      - name: Dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends dbus-daemon gettext pkg-config
+          rustup update stable --no-self-update
+      - name: Run locked, headless Rust tests
+        env:
+          CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+        run: |
+          set -eu
+          cargo +stable test --workspace --locked
+          cargo +stable tree --workspace --locked -e features > "$RUNNER_TEMP/features.txt"
+          if grep -E 'gpui-fast( | v[0-9])' "$RUNNER_TEMP/features.txt"; then
+            echo "::error::Headless workspace unexpectedly enables GPUI Fast"; exit 1
+          fi
+          scripts/compile-catalogs.sh "$RUNNER_TEMP/locale"

@@ -1,0 +1,18 @@
+[package]
+name = "lawn-framework-common"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Internal shared translation domain for Lawn Framework"
+
+[lib]
+path = "framework_i18n.rs"
+
+[dependencies]
+lawn-toolkit.workspace = true
+
+[dev-dependencies]
+rspolib = "=0.1.2"
+tempfile = "=3.27.0"
+libc = "=0.2.192"

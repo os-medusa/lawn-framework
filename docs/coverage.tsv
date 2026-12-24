@@ -1,0 +1,10 @@
+upstream key	status	evidence
+clients/powerprofiles/power_profiles	Verified on D-Bus peer	clients/powerprofiles/mod.rs; 4 original scenarios passed with injected service. No real machine power profile was read or modified.
+clients/powerprofiles/tests/power_profiles_test.cpp::PowerProfilesTest.AChosenProfileShowsAtOnce	Verified on D-Bus peer	clients/tests/time_power.rs::a_chosen_profile_shows_at_once; fake service, typed messages. Default private-daemon path not executed on this host.
+clients/powerprofiles/tests/power_profiles_test.cpp::PowerProfilesTest.ARefusedProfileGoesBack	Verified on D-Bus peer	clients/tests/time_power.rs::a_refused_profile_goes_back; fake service, typed messages. Default private-daemon path not executed on this host.
+clients/powerprofiles/tests/power_profiles_test.cpp::PowerProfilesTest.FollowsTheDaemon	Verified on D-Bus peer	clients/tests/time_power.rs::follows_the_daemon; fake service, typed messages. Default private-daemon path not executed on this host.
+clients/powerprofiles/tests/power_profiles_test.cpp::PowerProfilesTest.ReadsTheProfiles	Verified on D-Bus peer	clients/tests/time_power.rs::reads_the_profiles; fake service, typed messages. Default private-daemon path not executed on this host.
+clients/timedate/tests/time_date_test.cpp::TimeDateTest.ReadsAtOnceAndFollowsChanges	Verified on D-Bus peer	clients/tests/time_power.rs::reads_at_once_and_follows_changes; fake service, typed messages. Default private-daemon path not executed on this host.
+clients/timedate/tests/time_date_test.cpp::TimeDateTest.SetsTheTimezone	Verified on D-Bus peer	clients/tests/time_power.rs::sets_the_timezone; fake service, typed messages. Default private-daemon path not executed on this host.
+clients/timedate/time_date	Verified on D-Bus peer	clients/timedate/mod.rs; both original time_date_test.cpp scenarios passed; no real clock changes, daemon/polkit not exercised.
+common/framework_i18n	Verified	common/framework_i18n.rs delegates to the pinned Toolkit. tests/domain.rs checks binding, no application-domain switch, named plural fallback and contextual fallback. GNU msgfmt compiled all 23 original catalogs.

@@ -1,0 +1,19 @@
+# Verification and isolation
+
+The original test inventory is generated from the pinned upstream Git tree. Each row in [port-status.md](port-status.md) is keyed by the C++ path plus (for a test) the suite and case name. A newly added regression is useful but does not automatically cover an upstream case.
+
+## Reproduce a release
+
+1. Check out a published commit on Linux. Verify your own Git credential helper has read access to the pinned private Toolkit.
+2. Run `CARGO_NET_GIT_FETCH_WITH_CLI=true cargo test --workspace --locked`. No root access is required; do not run the tests with sudo.
+3. Run `cargo tree --workspace --locked -e features`. The default library path must not activate GPUI or a desktop renderer.
+4. If packaging translations, run `scripts/compile-catalogs.sh "$PWD/target/locale"` with GNU gettext installed. The original catalog name is always `cutefish-framework.mo`, independent of the application domain.
+5. To audit the matrix, check out the upstream revision in a separate directory and run `python3 scripts/port-inventory.py /path/to/cutefish-framework --check`. It reads committed Git objects, not uncommitted changes there.
+6. In CI, configure `LAWN_TOOLKIT_READ_TOKEN` as a repository secret **scoped only to contents:read on os-medusa/lawn-toolkit**. An ordinary repository GITHUB_TOKEN is not sufficient. CI checks out that exact revision and clears persisted credentials before running Cargo. No private dependency is vendored. Do not use a public fork or weaken repository visibility to make CI pass.
+
+## What each result proves
+
+* A pure data test proves the listed state or transformation with that input, not a daemon interaction.
+* A paired D-Bus fixture exercises wire encoding, property calls and subscriptions but cannot itself establish correct behavior for bus-name routing, bus activation, service disappearance or replacement. The inventory must distinguish it from an actual private broker.
+* A private test broker uses a fresh temporary socket and no service activation directories. Test clients receive its explicit address. Tests must never fall back to the user's system/session bus.
+* Tests that require a graphical session, live hardware or other host capabilities must be marked unverified if not exercised. No live hardware test or install is implied by a green cloud build.

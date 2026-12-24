@@ -1,0 +1,11 @@
+ThumbnailersTest.RunsInstalledThumbnailer	installed_thumbnailer_args_size_uri_and_unpublished_output	partial: descriptor, tokens, dimensions and pixels pass; external positive cache publication/hit cannot be performed by pinned Lawn Toolkit
+ThumbnailersTest.ApplicationBundlesGoToTheirThumbnailer	bundles_route_to_their_handler_not_ordinary_directories	partial: bundle and folder routing pass; external cached path unavailable
+ThumbnailersTest.ImagesStayInProcess	images_stay_in_process_use_toolkit_cache	verified: native decoding and single Toolkit-generated normal cache file; no external helper
+ThumbnailersTest.MediaGoStraightToTheThumbnailer	media_go_straight_to_handler	verified: PDF/video filename routes to handler ahead of even valid image bytes
+ThumbnailersTest.FontsGetAPageWithTheirLetters	fonts_get_a_page_with_their_real_letters_without_a_display; script_only_face_is_not_substituted_by_the_pinned_gpui_backend	partial: opt-in real GPUI Fast/Lawn Latin glyph mask, ink bounds + centered page verified without a display; GPUI primary-face selection rejects Arabic-only Noto; no external cache publish
+ThumbnailersTest.CachedThumbnailsAreReadWithoutGenerating	images_stay_in_process_use_toolkit_cache	partial: fast has_cached_thumbnail mtime/key predicate; checked metadata-only lookup unavailable without Toolkit read-only entry API
+ThumbnailersTest.TruncatedCacheEntryIsNotServed	-	blocked: no public validating non-generating cache read (Toolkit request can regenerate)
+ThumbnailersTest.FailureIsRemembered	no_false_marker_for_failed_external_generator	blocked: external fail/success cannot be stored via Toolkit; no false native failure marker is created
+ThumbnailersTest.HangingThumbnailerIsStopped	hanging_handler_is_stopped_as_a_group	verified: 10s deadline, isolated process group, child no longer running
+ThumbnailersTest.SkipsMissingPrograms	unsupported_handler_skips_missing_tryexec	verified: TryExec and missing handlers rejected
+ThumbnailersTest.PicksUpNewThumbnailers	picks_up_new_handlers	verified: installs reflected on directory refresh

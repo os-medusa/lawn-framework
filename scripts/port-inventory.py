@@ -45,14 +45,14 @@ with (ROOT/"docs"/"coverage.tsv").open() as fin:
 
 # Conservative evidence categories, not an assertion of complete daemon/hardware parity.
 grades = {
-    'direct': {'Original stateful wire scenario','Verified on D-Bus peer','Peer fixture tested','Private wire test','Model fixture tested',
+    'direct': {'Direct Files fixture','Original stateful wire scenario','Verified on D-Bus peer','Peer fixture tested','Private wire test','Model fixture tested',
                'Profile/form wire regression','SPA/model fixture tested','Numerical fixture tested','Private wire + model test'},
-    'grouped': {'Grouped source-specific fixture; not assertion-for-assertion','Grouped fixture coverage','Grouped peer scenario','Grouped model fixture'},
-    'partial': {'Broker-only unique-owner replacement not run; peer wire lifecycle tested','Partial fixture coverage; native scenario not verified','Snapshot model fixture','Typed profile fixture',
+    'grouped': {'Grouped Files fixture','Grouped source-specific fixture; not assertion-for-assertion','Grouped fixture coverage','Grouped peer scenario','Grouped model fixture'},
+    'partial': {'Partial Files fixture','Broker-only unique-owner replacement not run; peer wire lifecycle tested','Partial fixture coverage; native scenario not verified','Snapshot model fixture','Typed profile fixture',
                 'Explicit boot-time fixture','Peer signals tested; distinct owner private-daemon branch not run here',
                 'Wireless on wire; wired switch partial','Snapshot model and reason fixture'},
-    'blocked': {'Native daemon scenario not verified'},
-    'unported': {'Not verified'},
+    'blocked': {'Blocked Files fixture','Native daemon scenario not verified'},
+    'unported': {'Unported Files fixture','Not verified'},
 }
 def grade(key):
     if key not in records:return 'unported'

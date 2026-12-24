@@ -4,7 +4,7 @@ Rust port of Cutefish Framework for Medusa OS Linux, alongside [Lawn Toolkit](ht
 
 ## Published coverage
 
-All eleven upstream client groups have Rust implementations. This is **not** a claim of full parity or a C++ ABI replacement. The [original module/test matrix](docs/port-status.md) and [NetworkManager wire-model crosswalk](clients/networkmanager/PORT.md) distinguish verified scenarios, consolidated or model-only tests and open behavior. See also [system-service clients](clients/PORTING.md), [PackageKit transaction ownership](clients/packagekit/PORT.md), [audio/native PipeWire](clients/audio/README.md), [BlueZ](clients/bluez/PORTING.md) and [display](clients/display/README.md). Files and PDF are not part of this checkpoint.
+All eleven upstream client groups have Rust implementations. This is **not** a claim of full parity or a C++ ABI replacement. The [original module/test matrix](docs/port-status.md) and [NetworkManager wire-model crosswalk](clients/networkmanager/PORT.md) distinguish verified scenarios, consolidated or model-only tests and open behavior. See also [system-service clients](clients/PORTING.md), [PackageKit transaction ownership](clients/packagekit/PORT.md), [audio/native PipeWire](clients/audio/README.md), [BlueZ](clients/bluez/PORTING.md) and [display](clients/display/README.md). Files is included; PDF is not part of this checkpoint. See the [Files module inventory](files/docs/upstream-modules.tsv), [91 original Files cases](files/docs/upstream-tests.tsv), [task semantics](files/docs/task.md), [volumes](files/docs/volume.md) and [thumbnail cache boundary](files/THUMBNAILS.md). Files uses the pinned Toolkit’s MIME, event loop and locale APIs; building Files requires the ICU development files (e.g. libicu-dev).
 
 ## Build and verify
 
@@ -29,3 +29,5 @@ See [test isolation and CI setup](docs/testing.md) for the precise test boundari
 On Linux hosts that forbid Unix listeners, these service tests can run over explicit fake D-Bus peers: `LAWN_TEST_PEER=1 cargo test --workspace --locked`. Run without this flag on a host capable of a fresh private broker. No command here installs packages, changes profiles or user accounts, or adjusts the actual clock.
 
 The display client, display types and output model also retain their source-specific © 2018 The Chromium Authors notices. The [Chromium license](LICENSES/Chromium-BSD-3-Clause.txt) is preserved from the reference Chromium revision 7acd40ddefff49c9d36144999aafdbb674dbd07a.
+
+For the exact test boundaries, including the four deliberately failing MIME regression tests, see [isolation and known limitations](docs/verification/limits.md). The Linux build needs the system shared-mime-info database for its original MIME fixtures. File names and raw system D-Bus identifiers are preserved; as in the upstream, they are not translated into “Lawn” names.

@@ -3,6 +3,8 @@
 
 //! From common/framework_i18n.h. Bind our own catalog without changing the
 //! application's active domain; gettext and locale state belong to Lawn Toolkit.
+pub mod delivery;
+
 use lawn_toolkit::base::i18n;
 use std::sync::Once;
 

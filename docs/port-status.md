@@ -57,36 +57,36 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 | `clients/upower/battery_status` | battery_status.cpp, battery_status.h | Peer-tested client surface | clients/upower/battery_status.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
 | `clients/upower/device` | device.cpp, device.h | Peer-tested client surface | clients/upower/device.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
 | `common/framework_i18n` | framework_i18n.h | Verified | common/framework_i18n.rs delegates to the pinned Toolkit. tests/domain.rs checks binding, no application-domain switch, named plural fallback and contextual fallback. GNU msgfmt compiled all 23 original catalogs. tests/russian.rs compiled and used the original translated PO in an isolated GNU locale process. |
-| `files/applications_folder` | applications_folder.cpp | Not verified | No verified Rust equivalent recorded. |
-| `files/applications_folder_p` | applications_folder_p.h | Not verified | No verified Rust equivalent recorded. |
-| `files/async_p` | async_p.cpp, async_p.h | Not verified | No verified Rust equivalent recorded. |
-| `files/background_release` | background_release.h | Not verified | No verified Rust equivalent recorded. |
-| `files/directory_lister` | directory_lister.cpp, directory_lister.h | Not verified | No verified Rust equivalent recorded. |
-| `files/directory_model` | directory_model.cpp, directory_model.h | Not verified | No verified Rust equivalent recorded. |
-| `files/error` | error.cpp, error.h | Not verified | No verified Rust equivalent recorded. |
-| `files/file_enumerator` | file_enumerator.cpp, file_enumerator.h | Not verified | No verified Rust equivalent recorded. |
-| `files/file_item` | file_item.cpp, file_item.h | Not verified | No verified Rust equivalent recorded. |
-| `files/file_path` | file_path.cpp, file_path.h | Not verified | No verified Rust equivalent recorded. |
-| `files/file_system_url` | file_system_url.cpp, file_system_url.h | Not verified | No verified Rust equivalent recorded. |
-| `files/file_watcher` | file_watcher.cpp, file_watcher.h | Not verified | No verified Rust equivalent recorded. |
-| `files/local_file_system` | local_file_system.cpp, local_file_system.h | Not verified | No verified Rust equivalent recorded. |
-| `files/mime_sniffer` | mime_sniffer.cpp | Not verified | No verified Rust equivalent recorded. |
-| `files/mime_sniffer_p` | mime_sniffer_p.h | Not verified | No verified Rust equivalent recorded. |
-| `files/mime_types` | mime_types.cpp, mime_types.h | Not verified | No verified Rust equivalent recorded. |
-| `files/operation_context` | operation_context.cpp, operation_context.h | Not verified | No verified Rust equivalent recorded. |
-| `files/path_utils_p` | path_utils_p.h | Not verified | No verified Rust equivalent recorded. |
-| `files/posix_p` | posix_p.h | Not verified | No verified Rust equivalent recorded. |
-| `files/task` | task.cpp, task.h | Not verified | No verified Rust equivalent recorded. |
-| `files/thumbnails/md5_p` | md5_p.cpp, md5_p.h | Not verified | No verified Rust equivalent recorded. |
-| `files/thumbnails/thumbnail_cache` | thumbnail_cache.cpp, thumbnail_cache.h | Not verified | No verified Rust equivalent recorded. |
-| `files/thumbnails/thumbnailers` | thumbnailers.cpp | Not verified | No verified Rust equivalent recorded. |
-| `files/thumbnails/thumbnailers_p` | thumbnailers_p.h | Not verified | No verified Rust equivalent recorded. |
-| `files/trash` | trash.cpp | Not verified | No verified Rust equivalent recorded. |
-| `files/trash_directory` | trash_directory.cpp | Not verified | No verified Rust equivalent recorded. |
-| `files/trash_directory_p` | trash_directory_p.h | Not verified | No verified Rust equivalent recorded. |
-| `files/trash_monitor` | trash_monitor.cpp, trash_monitor.h | Not verified | No verified Rust equivalent recorded. |
-| `files/url` | url.cpp, url.h | Not verified | No verified Rust equivalent recorded. |
-| `files/volume_manager` | volume_manager.cpp, volume_manager.h | Not verified | No verified Rust equivalent recorded. |
+| `files/applications_folder` | applications_folder.cpp | Ported Files module | src/applications_folder.rs; src/operations.rs; src/task.rs. Explicit ApplicationsFolder configuration and injectable D-Bus connection; helper errors typed then mapped to io::Error, once-only authorization integrated with task callback. Native privileges not exercised. |
+| `files/applications_folder_p` | applications_folder_p.h | Ported Files module | src/applications_folder.rs; src/operations.rs; src/task.rs. Explicit ApplicationsFolder configuration and injectable D-Bus connection; helper errors typed then mapped to io::Error, once-only authorization integrated with task callback. Native privileges not exercised. |
+| `files/async_p` | async_p.cpp, async_p.h | Adapted Files module | src/model.rs; src/task.rs; Lawn Toolkit base/thread_pool.rs. Toolkit ThreadPool owns background jobs/loop delivery; scoped parallel metadata helpers and worker cancellation replace C++ runOnFreeThreads; execution API not source-identical. |
+| `files/background_release` | background_release.h | Adapted Files module | src/model.rs::release_in_background; Lawn Toolkit base/thread_pool.rs. Owned Rust values released using background Toolkit pool; no C++ shared pointer ABI. |
+| `files/directory_lister` | directory_lister.cpp, directory_lister.h | Ported Files module | src/model.rs::DirectoryLister. Rc owner loop, Arc<Vec<FileItem>>, signals/worker generations and explicit refresh; thread-safe preparer and injected TrashStore. See test crosswalk for exact coverage gaps. |
+| `files/directory_model` | directory_model.cpp, directory_model.h | Adapted Files module | src/model.rs::DirectoryModel. Rust row snapshots and signals; rename via TaskController; not C++ PersistentIndex/pointer API. |
+| `files/error` | error.cpp, error.h | Adapted Files module | src/url.rs::errno; src/task.rs::TaskError; src/applications_folder.rs::HelperError. Synchronous calls return std::io::Result; Task/Helper carry structured code, subject/path and message. io::Error paths/text are not universally identical to C++ Failure. |
+| `files/file_enumerator` | file_enumerator.cpp, file_enumerator.h | Adapted Files module | src/listing.rs::FileEnumerator; src/trash.rs::TrashStore. File enumeration/search/size use Rust URLs/Path and OperationContext; TrashStore supplies merged trash enumeration instead of overloaded global static functions. |
+| `files/file_item` | file_item.cpp, file_item.h | Adapted Files module | src/listing.rs::FileItem; listing helpers; src/trash.rs::TrashStore::item. Native byte metadata, file type/icon/description/size/time, standard folder icons, display-name/icon/target-URL overrides, null and most_local_url API. FileItemListProperties class changed to free functions; trash URL metadata uses explicit store API where needed. |
+| `files/file_path` | file_path.cpp, file_path.h | Ported Files module | src/url.rs::FilePath. OsStr / Path preserves Unix bytes, fallible constructors and child validation. |
+| `files/file_system_url` | file_system_url.cpp, file_system_url.h | Ported Files module | src/url.rs::FileSystemUrl; src/trash.rs::TrashStore::pinned_path. Native-byte local and trash URL resolution, strict scheme/authority/name checks; explicit home and uid resolution. |
+| `files/file_watcher` | file_watcher.cpp, file_watcher.h | Adapted Files module | src/model.rs::FileWatcher; Lawn Toolkit base/file_watcher.rs. Framework list of paths/name filters and mount table watcher over Toolkit FileWatch; no duplicate inotify backend. |
+| `files/local_file_system` | local_file_system.cpp, local_file_system.h | Adapted Files module | src/operations.rs::LocalFileSystem; src/listing.rs::FileEnumerator; src/trash.rs::TrashStore. Blocking copy/link/move/mkdir/remove become Result<Option<PathBuf>> or io::Result; enumeration/size/trash as separate services. can_change uses permission/helper logic; enumeration/size/trash source-level names are split across Rust modules. |
+| `files/mime_sniffer` | mime_sniffer.cpp | Partial (Toolkit Blockers) Files module | src/mime.rs; Lawn Toolkit base/mime_detection.rs. Core sniffing delegated to pinned Toolkit. __NOGLOBS__ deleteall compatibility: 7 of 11 original samples match; other 4 explicitly rerun and fail. No custom duplicate sniffer. All 22 original sample cases exercised; 20 match, callgrind.out.1 and archive.tar.gz differ in pinned Toolkit on this host; exact regression fails until Toolkit compatibility is available. |
+| `files/mime_sniffer_p` | mime_sniffer_p.h | Partial (Toolkit Blockers) Files module | src/mime.rs; Lawn Toolkit base/mime_detection.rs. Core sniffing delegated to pinned Toolkit. __NOGLOBS__ deleteall compatibility: 7 of 11 original samples match; other 4 explicitly rerun and fail. No custom duplicate sniffer. All 22 original sample cases exercised; 20 match, callgrind.out.1 and archive.tar.gz differ in pinned Toolkit on this host; exact regression fails until Toolkit compatibility is available. |
+| `files/mime_types` | mime_types.cpp, mime_types.h | Ported Files module | src/mime.rs; Lawn Toolkit base/mime_database.rs and mime_detection.rs. Reuse canonical aliases/inheritance/data and filename detection/icon API; Files implements localized XML description metadata. |
+| `files/operation_context` | operation_context.cpp, operation_context.h | Adapted Files module | src/operations.rs::OperationContext; src/task.rs shared worker context. Arc<AtomicBool>, borrowed callback lifetimes, byte/file/allocated progress and authorization state; replaces mutable C++ shared flags. |
+| `files/path_utils_p` | path_utils_p.h | Adapted Files module | src/url.rs; src/linux.rs; src/operations.rs; src/trash.rs. Native Unix path bytes and held directory handles; validated relative path components. |
+| `files/posix_p` | posix_p.h | Adapted Files module | src/linux.rs; src/operations.rs; src/trash.rs. Owned File handles and libc statx/rename/fs operations; fail closed when mount-root cannot be determined. Actual namespace mount tests blocked. |
+| `files/task` | task.cpp, task.h | Adapted Files module | src/task.rs::Task/TaskController/TaskRequest/TaskResult/TaskProgress. Rc Task tied to Toolkit EventLoop, typed operations, one cancellation/authorization worker, Result/state signals and history; no raw pointer ABI. |
+| `files/thumbnails/md5_p` | md5_p.cpp, md5_p.h | Delegated Files module | Lawn Toolkit ui/thumbnail_cache.rs cache_name/file_uri; src/thumbnails/mod.rs. Toolkit owns MD5 key and cache state; no framework MD5 implementation. |
+| `files/thumbnails/thumbnail_cache` | thumbnail_cache.cpp, thumbnail_cache.h | Partial Files module | src/thumbnails/mod.rs::ThumbnailCache; Lawn Toolkit ui/thumbnail_cache.rs. Native bitmap decoding/cache and external generation routed. Toolkit cannot publish externally generated success/fail or non-generating validated cached read; cached_thumbnail returns explicit unavailable, external Thumbnail.path None. |
+| `files/thumbnails/thumbnailers` | thumbnailers.cpp | Partial Files module | src/thumbnails/descriptors.rs; src/thumbnails/mod.rs. Descriptor discovery/selection, token substitutions, isolated external process timeout and image decoding. Font page supports injected glyph renderer and opt-in genuine GPUI Fast/Lawn text-system backend (font-previews); pinned Latin face page composition passes headlessly. Arabic-only primary-face selection remains unsupported (rejected, not substituted); external cache publication unavailable. |
+| `files/thumbnails/thumbnailers_p` | thumbnailers_p.h | Partial Files module | src/thumbnails/descriptors.rs; src/thumbnails/mod.rs. Descriptor discovery/selection, token substitutions, isolated external process timeout and image decoding. Font page supports injected glyph renderer and opt-in genuine GPUI Fast/Lawn text-system backend (font-previews); pinned Latin face page composition passes headlessly. Arabic-only primary-face selection remains unsupported (rejected, not substituted); external cache publication unavailable. |
+| `files/trash` | trash.cpp | Adapted Files module | src/trash.rs::TrashStore; src/linux.rs; src/operations.rs. Store object carries configurable mount table/home; trash/restore/remove/empty and metadata, held directory guards; actual namespace trash filesystem test remains blocked. |
+| `files/trash_directory` | trash_directory.cpp | Adapted Files module | src/trash.rs; src/url.rs. Mount discovery, bin IDs, freedesktop info/timestamps and dedup, watch plan, protected restore routing; explicit injection tests. |
+| `files/trash_directory_p` | trash_directory_p.h | Adapted Files module | src/trash.rs; src/url.rs. Mount discovery, bin IDs, freedesktop info/timestamps and dedup, watch plan, protected restore routing; explicit injection tests. |
+| `files/trash_monitor` | trash_monitor.cpp, trash_monitor.h | Adapted Files module | src/trash_monitor.rs::TrashMonitor; src/model.rs::FileWatcher. Worker discovers watches and updates empty property; exponential retry. Original timed failure-backoff case subsequently tested in all-reviewed.log. |
+| `files/url` | url.cpp, url.h | Adapted Files module | src/url.rs::Url; Lawn Toolkit base/url.rs percent encoders. Files-specific byte-preserving URL operations, using Toolkit escaping; no C++ value ABI. |
+| `files/volume_manager` | volume_manager.cpp, volume_manager.h | Ported Files module | src/volume.rs::VolumeManager/Volume; lawn-framework-common::delivery. Original UDisks names/interfaces, PathBuf device/mountpoint bytes, unique-owner pinning, serialized drive operations and generation-safe callbacks. All hardware fake. |
 | `pdf/document` | document.cpp, document.h | Not verified | No verified Rust equivalent recorded. |
 | `pdf/system_fonts` | system_fonts.cpp | Not verified | No verified Rust equivalent recorded. |
 | `pdf/system_fonts_p` | system_fonts_p.h | Not verified | No verified Rust equivalent recorded. |
@@ -101,9 +101,9 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 | Area | Direct | Grouped | Partial | Blocked | Unported | Total |
 |---|---:|---:|---:|---:|---:|---:|
 | clients | 71 | 91 | 10 | 1 | 0 | 173 |
-| files | 0 | 0 | 0 | 0 | 91 | 91 |
+| files | 36 | 43 | 8 | 4 | 0 | 91 |
 | pdf | 0 | 0 | 0 | 0 | 11 | 11 |
-| All | 71 | 91 | 10 | 1 | 102 | 275 |
+| All | 107 | 134 | 18 | 5 | 11 | 275 |
 
 ### `clients/accounts/tests/account_picture_test.cpp`
 
@@ -367,117 +367,117 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 
 | Original case | Class | Status | Rust test / evidence |
 |---|---|---|---|
-| `CopyConflictTest.SkippingAnExistingFileTransfersNoBytes` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `CopyConflictTest.AFileAppearingDuringCopyStillRequiresConfirmation` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `CopyConflictTest.MtpUsesTheFinalNameFromTheFirstWrite` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `CopyConflictTest.CancelingAnMtpCopyRemovesOnlyTheNewFile` | unported | Not verified | Not run as a corresponding Rust regression. |
+| `CopyConflictTest.SkippingAnExistingFileTransfersNoBytes` | direct | Direct Files fixture | files/tests/task.rs::skipping_existing_file_transfers_no_bytes; Ask conflict -> Skip exactly one, transferred byte count zero and existing destination preserved. Rust evidence: pass. |
+| `CopyConflictTest.AFileAppearingDuringCopyStillRequiresConfirmation` | direct | Direct Files fixture | files/tests/task.rs::file_appearing_during_copy_requires_confirmation; Concurrent destination created within progress callback; confirmation received, KeepBoth preserves both contents. Rust evidence: pass. |
+| `CopyConflictTest.MtpUsesTheFinalNameFromTheFirstWrite` | grouped | Grouped Files fixture | files/src/operations.rs::tests::mtp_final_name_and_cancel_only_owned_file; Forced MTP branch new name exists from progress; exact actual device not used. Rust evidence: pass. |
+| `CopyConflictTest.CancelingAnMtpCopyRemovesOnlyTheNewFile` | grouped | Grouped Files fixture | files/src/operations.rs::tests::mtp_final_name_and_cancel_only_owned_file; Forced MTP path cancel removes owned output, preexisting file kept. Rust evidence: pass. |
 
 ### `files/tests/files_test.cpp`
 
 | Original case | Class | Status | Rust test / evidence |
 |---|---|---|---|
-| `FilesTest.PathsAndUrls` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.EnumerationAndMetadata` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.CopyRecursiveSymlinksAndPermissions` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.Conflicts` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.DirectoryConflictPreservesDestination` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ApplicationBundleConflictReplacesItWhole` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ASharedFolderGetsGroupWritableItems` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.SelfAndDescendantProtection` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ReplacingAFolderThatHoldsTheSourceIsRefused` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.DestinationSymlinkIsNotFollowed` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.CancellationCleansStaging` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.CancelBeforeMutation` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.SizeDoesNotFollowSymlinks` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.SparseLargeFile` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.DataAroundHolesCopiesExactly` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.SpecialFilesRejected` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.RemoveStopsAtMounts` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.RenameToANewCaseWhereNamesIgnoreCase` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.MovingAHardLinkOntoItsTwinIsRefused` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.PermissionErrors` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.TrashRestoreAndConflicts` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.TrashRecursiveDuplicateAndEmpty` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.TrashForgetsCachedDirectorySizes` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.LongTrashNameAndOrphanMetadata` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.RestoreRecreatesFolder` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.MalformedTrashInfo` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.TrashInfoThatIsNoFile` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.VolumeTrashListsRestoresAndEmpties` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.VolumeTrashKeepsItemsOnVolume` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.TrashMonitorSeesVolumes` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.TrashWatchesOnlyVolumesThatCanHoldOne` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.TrashMonitorBacksOffFailingWatch` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.TrashOnAnotherFilesystem` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.TrashListingFollowsVolumes` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.WatcherAndStableModel` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.SearchFindsNamesAtAnyDepth` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.SearchStopsWhenAFolderOpens` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.RefreshDetectsChangedContents` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.SniffsTypesByNameAndContents` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ListingDetectsEveryType` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ListedNamesMatchTheirUrls` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.LargeListingHasEveryFileOnce` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ModelFollowsChangesBetweenUnchangedRows` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ModelKeepsRowsForCollidingNames` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.WatcherIgnoresUnrelatedSiblings` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.WatcherFollowsRecreatedDirectory` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.WatcherDirectoryRemoval` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.MissingDirectoryReportsOnce` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.StaleListingAndDestruction` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.AsynchronousTasksAndPaste` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ConflictResolutionAppliesToAll` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.DuplicateConflictAnswerIsRefused` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.PasteIntoOwnFolderDuplicatesWithoutAsking` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.AsynchronousConflictAndCancel` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.AdministratorFolderAsksBeforeTheHelper` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ControllerTrashUndo` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ControllerTrashRedo` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ControllerCopyUndo` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ControllerMergeHasNoUndo` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ControllerMoveUndo` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ControllerRenameAndMkdirUndo` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ControllerFailedUndoIsDropped` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ControllerEmptyTrashForgetsRestores` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.CrossDeviceMove` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.ProgressIncludesTotalsAndCurrentPath` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.CopyThatCannotFitFailsBeforeWriting` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.PreparationSharesCancellation` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.TaskDestructionWhileWaiting` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.AsynchronousErrorsAndMkdir` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.LinkDrop` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.LinkDoesNotReplaceWhatItPointsTo` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `FilesTest.TypeDescriptionsAndIcons` | unported | Not verified | Not run as a corresponding Rust regression. |
+| `FilesTest.PathsAndUrls` | direct | Direct Files fixture | files/tests/files.rs::paths_and_urls; Cross-cutting native-byte paths, URL escaping, scheme restrictions, trash ID validation; adds invalid authority/query/fragment checks, not exact assertion replay. Rust evidence: pass. |
+| `FilesTest.EnumerationAndMetadata` | direct | Direct Files fixture | files/tests/upstream_contract.rs::enumeration_and_metadata_contract; Exact central fixture: four hidden-visible entries, five-byte text, mtime and symlink flag, missing directory ENOENT. Rust evidence: pass. |
+| `FilesTest.CopyRecursiveSymlinksAndPermissions` | direct | Direct Files fixture | files/tests/upstream_contract.rs::copy_recursive_tree_preserves_symlinks_and_permissions; Nested copy preserves data/mode, dangling and loop symlinks and external target symlink; deletion confined to copy. External pointer targets private temp fixture, not host file. Rust evidence: pass. |
+| `FilesTest.Conflicts` | direct | Direct Files fixture | files/tests/upstream_contract.rs::copy_and_move_conflict_numbering_keeps_old_destination; Exact Fail/Skip/KeepBoth numbering through copy and move, content and staging absence verified. Rust evidence: pass. |
+| `FilesTest.DirectoryConflictPreservesDestination` | grouped | Grouped Files fixture | files/tests/fileops.rs::nested_merge_cancellation_and_denied_read; Nested source/target merge preserves existing child, combined permission/cancellation regression. Rust evidence: pass. |
+| `FilesTest.ApplicationBundleConflictReplacesItWhole` | grouped | Grouped Files fixture | files/tests/fileops.rs::shared_group_permissions_bundle_atomic_replace; Whole .app replacement removes obsolete item and retains newly copied bundle; group-sharing fixture combined. Rust evidence: pass. |
+| `FilesTest.ASharedFolderGetsGroupWritableItems` | grouped | Grouped Files fixture | files/tests/fileops.rs::shared_group_permissions_bundle_atomic_replace; Checks copied contents 0575/0464, moved file 0664, original unmodified. Rust evidence: pass. |
+| `FilesTest.SelfAndDescendantProtection` | partial | Partial Files fixture | files/tests/files.rs::self_and_overlap_hardlinks_merge; files/tests/task.rs::link_does_not_replace_what_it_points_to; Copy into descendant or ancestor refused, alias link replacing source refused; original self/root-removal scenarios not replayed. Rust evidence: pass. |
+| `FilesTest.ReplacingAFolderThatHoldsTheSourceIsRefused` | grouped | Grouped Files fixture | files/tests/fileops.rs::public_item_overrides_and_nested_keep_both; Nested enclosing destination copy/Move Replace both EINVAL, original innermost content survives; Move KeepBoth succeeds to numbered outside destination. Rust evidence: pass. |
+| `FilesTest.DestinationSymlinkIsNotFollowed` | grouped | Grouped Files fixture | files/tests/files.rs::conflicts_keep_skip_replace_and_race; Replace destination symlink while victim contents remain unchanged. Rust evidence: pass. |
+| `FilesTest.CancellationCleansStaging` | grouped | Grouped Files fixture | files/tests/fileops.rs::nested_merge_cancellation_and_denied_read; Canceled Replace keeps preexisting destination and source, removes staging; combined test. Rust evidence: pass. |
+| `FilesTest.CancelBeforeMutation` | grouped | Grouped Files fixture | files/tests/fileops.rs::canceled_before_mutation_and_permission_errors; files/tests/task.rs::task_destruction_waiting_and_cancel_before_mutation; Canceled copy/move/remove and Task mkdir before mutation. Rust evidence: pass. |
+| `FilesTest.SizeDoesNotFollowSymlinks` | direct | Direct Files fixture | files/tests/upstream_contract.rs::size_counts_symlink_itself_and_cancel_aborts_scan; 52 logical bytes incl loop symlink; ctx bytes matches; canceled scan ECANCELED. Rust evidence: pass. |
+| `FilesTest.SparseLargeFile` | grouped | Grouped Files fixture | files/tests/fileops.rs::sparse_file_across_five_gib_and_holes; 5 GiB+ tail, logical length/bytes, holes sampled and allocated blocks bounded. Rust evidence: pass. |
+| `FilesTest.DataAroundHolesCopiesExactly` | direct | Direct Files fixture | files/tests/fileops.rs::dense_data_around_sparse_hole_round_trips; Dense head/tail bytes, 64 MiB zero gap, monotonic progress and allocation bound. Rust evidence: pass. |
+| `FilesTest.SpecialFilesRejected` | grouped | Grouped Files fixture | files/tests/files.rs::cancel_cleans_staging_and_special_files; FIFO copy rejected ENOTSUP; combined cancel fixture. Rust evidence: pass. |
+| `FilesTest.RemoveStopsAtMounts` | blocked | Blocked Files fixture | -; Production mount-boundary guard present; privileged/unprivileged namespace + nested mount not exercised here; do not count as ported case. Rust evidence: unrun. |
+| `FilesTest.RenameToANewCaseWhereNamesIgnoreCase` | blocked | Blocked Files fixture | -; No actual case-insensitive filesystem mounted in cloud; two-step case-only rename implementation not validated against original filesystem fixture. Rust evidence: unrun. |
+| `FilesTest.MovingAHardLinkOntoItsTwinIsRefused` | direct | Direct Files fixture | files/tests/upstream_contract.rs::moving_hard_link_onto_twin_rejects_without_mutation; Replace on hard-linked twin EINVAL and both original files remain. Rust evidence: pass. |
+| `FilesTest.PermissionErrors` | grouped | Grouped Files fixture | files/tests/fileops.rs::canceled_before_mutation_and_permission_errors; files/tests/fileops.rs::nested_merge_cancellation_and_denied_read; Nonroot target permissions and unreadable source both return raw EACCES; latest regression after staging path error mapping fix. Rust evidence: pass. |
+| `FilesTest.TrashRestoreAndConflicts` | grouped | Grouped Files fixture | files/tests/fileops.rs::trash_conflicts_duplicates_sizes_orphans_and_long_names; files/tests/fileops.rs::malformed_fifo_symlink_and_restore_replace; files/tests/files.rs::trash_restore_recreates_parent_and_rejects_hostile_info; Restore conflicts Fail/Skip/KeepBoth/Replace verified across fixtures; metadata cleanup. Rust evidence: pass. |
+| `FilesTest.TrashRecursiveDuplicateAndEmpty` | grouped | Grouped Files fixture | files/tests/fileops.rs::trash_conflicts_duplicates_sizes_orphans_and_long_names; Duplicate directory trash locations, empty and info cleanup; subfolder depth differs. Rust evidence: pass. |
+| `FilesTest.TrashForgetsCachedDirectorySizes` | grouped | Grouped Files fixture | files/tests/fileops.rs::trash_conflicts_duplicates_sizes_orphans_and_long_names; Restore and root remove invalidate cached item; nested remove keeps metadata; empty removes directorysizes. Rust evidence: pass. |
+| `FilesTest.LongTrashNameAndOrphanMetadata` | grouped | Grouped Files fixture | files/tests/fileops.rs::trash_conflicts_duplicates_sizes_orphans_and_long_names; 250-character source round-trip and orphan trashinfo removed on empty. Rust evidence: pass. |
+| `FilesTest.RestoreRecreatesFolder` | grouped | Grouped Files fixture | files/tests/files.rs::trash_restore_recreates_parent_and_rejects_hostile_info; files/tests/fileops.rs::volume_metadata_limits_duplicates_and_unsafe_paths; Missing original parent recreated for home and volume trash. Rust evidence: pass. |
+| `FilesTest.MalformedTrashInfo` | grouped | Grouped Files fixture | files/tests/fileops.rs::malformed_fifo_symlink_and_restore_replace; Relative home .trashinfo path returns EINVAL; payload remains in trash until explicitly emptied. Rust evidence: pass. |
+| `FilesTest.TrashInfoThatIsNoFile` | grouped | Grouped Files fixture | files/tests/fileops.rs::malformed_fifo_symlink_and_restore_replace; FIFO and symlink to it do not block listing; original metadata empty, restore returns EACCES; empty cleans entries. Rust evidence: pass. |
+| `FilesTest.VolumeTrashListsRestoresAndEmpties` | direct | Direct Files fixture | files/tests/upstream_contract.rs::volume_trash_lists_restores_and_empties_contract; Synthetic ext4 mount with space-escaped mountinfo, duplicate alias, autofs/nfs exclusions, old/orphan/home rows, local time deletion timestamp, individual and bin list, orphan ENOENT, valid restore and empty cleanup. Rust evidence: pass. |
+| `FilesTest.VolumeTrashKeepsItemsOnVolume` | partial | Partial Files fixture | files/tests/fileops.rs::volume_metadata_limits_duplicates_and_unsafe_paths; Outside absolute/traversal/symlink escape denied with errno, relative valid restores; original typed error text/path and broader absolute/relative cases missing. Rust evidence: pass. |
+| `FilesTest.TrashMonitorSeesVolumes` | grouped | Grouped Files fixture | files/tests/models.rs::new_volume_trash_updates_monitor_and_listing; Synthetic eligible volume's trash creation/change/removal signals update monitor and listing. Rust evidence: pass. |
+| `FilesTest.TrashWatchesOnlyVolumesThatCanHoldOne` | grouped | Grouped Files fixture | files/src/trash.rs::tests::only_eligible_volume_roots_get_watches; files/tests/fileops.rs::trash_on_another_filesystem_without_mounting; Exact central watch filtering with synthetic eligible ext4/vfat roots, inaccessible/tmpfs/remote/system roots excluded; EXDEV MTP/remote/eligible policy fixture. No namespace mount. Rust evidence: pass. |
+| `FilesTest.TrashMonitorBacksOffFailingWatch` | direct | Direct Files fixture | files/tests/models.rs::trash_monitor_backs_off_failing_watch; Nonroot chmod000 trash files fixture, inotify mount table open event count 2–3 before 9.5s bound; exponential retry observed. Rust evidence: pass. |
+| `FilesTest.TrashOnAnotherFilesystem` | direct | Direct Files fixture | files/tests/fileops.rs::trash_on_another_filesystem_without_mounting; Actual distinct /tmp and /dev/shm devices plus injected mountinfo: MTP deny, remote/home fallback, chmod0555 ext4 fallback, private/sticky/shared symlink and unwritable sticky policy, restore and empty/self-trash refusal. No new namespace mount; original fixture adapted to already existing filesystems. Rust evidence: pass. |
+| `FilesTest.TrashListingFollowsVolumes` | grouped | Grouped Files fixture | files/tests/models.rs::new_volume_trash_updates_monitor_and_listing; DirectoryModel sees new volume trash and home item (counts 0→1→2→3); orphan has no original path, home original path and deletion time verified; monitor follows removal. Rust evidence: pass. |
+| `FilesTest.WatcherAndStableModel` | grouped | Grouped Files fixture | files/tests/models.rs::stable_rows_and_invalid_names; Stable row lookup through add/edit, rename, delete and hidden file refresh; repeated completions; Rust model not C++ persistent-index ABI. Rust evidence: pass. |
+| `FilesTest.SearchFindsNamesAtAnyDepth` | direct | Direct Files fixture | files/tests/models.rs::search_requeries_hidden_folder_and_returns_to_original_url; Original nested multiword search result sets, symlink loop ignored, hidden toggle, clearing query returns to original folder. Rust evidence: pass. |
+| `FilesTest.SearchStopsWhenAFolderOpens` | grouped | Grouped Files fixture | files/tests/models.rs::search_stream_stale_list_and_drop; Open different folder while search in progress; stale results discarded. Rust evidence: pass. |
+| `FilesTest.RefreshDetectsChangedContents` | direct | Direct Files fixture | files/tests/models.rs::refresh_detects_changed_contents; File type changes PDF-to-shellscript after rewrite; unchanged sibling retains PDF type. Rust evidence: pass. |
+| `FilesTest.SniffsTypesByNameAndContents` | partial | Partial Files fixture | files/tests/mime_regressions.rs::upstream_sniffs_types_by_name_and_contents; files/tests/mime_regressions.rs::upstream_ambiguous_callgrind_text_man_page; files/tests/mime_regressions.rs::upstream_longest_compressed_tar_suffix; 20 of 22 original samples passed. Remaining two separate ignored regressions were explicitly run and failed (mime-regressions-blocked.log): callgrind.out.1 -> application/x-kcachegrind vs expected application/x-troff-man; archive.tar.gz -> application/gzip vs expected application/x-compressed-tar. Pinned Toolkit behavior; no duplicate sniffer. Across both MIME rows, three exact ignored regressions were explicitly run: 0 passed / 3 failed (mime-regressions-blocked.log). Rust evidence: mixed. |
+| `FilesTest.ListingDetectsEveryType` | grouped | Grouped Files fixture | files/tests/models.rs::parallel_listing_detects_all_types_and_round_trips_names; 400 PDF/shell entries plus 11 byte-name fixtures, compare each detected MIME. Rust evidence: pass. |
+| `FilesTest.ListedNamesMatchTheirUrls` | grouped | Grouped Files fixture | files/tests/models.rs::parallel_listing_detects_all_types_and_round_trips_names; Checks local/name/URI round-trip including literal escapes, Unicode and invalid bytes. Rust evidence: pass. |
+| `FilesTest.LargeListingHasEveryFileOnce` | direct | Direct Files fixture | files/tests/models.rs::large_listing_has_every_file_once; 20,500 unique items; each expected URL; full item bitmap, no duplicate. Rust evidence: pass. |
+| `FilesTest.ModelFollowsChangesBetweenUnchangedRows` | grouped | Grouped Files fixture | files/tests/models.rs::stable_rows_and_invalid_names; Retained row lookup across add/edit/remove in 60+ rows; Rust model API not C++ PersistentIndex. Rust evidence: pass. |
+| `FilesTest.ModelKeepsRowsForCollidingNames` | grouped | Grouped Files fixture | files/tests/models.rs::stable_rows_and_invalid_names; Invalid UTF-8 filenames with colliding display text retain distinct URLs and row counts after mutations. Rust evidence: pass. |
+| `FilesTest.WatcherIgnoresUnrelatedSiblings` | grouped | Grouped Files fixture | files/tests/models.rs::watcher_ignores_siblings_recreates_and_missing_once; Unrelated sibling creation not triggering lister completion; combined watcher test. Rust evidence: pass. |
+| `FilesTest.WatcherFollowsRecreatedDirectory` | grouped | Grouped Files fixture | files/tests/models.rs::watcher_ignores_siblings_recreates_and_missing_once; Removed directory reopens and newly recreated content becomes visible; tests lister rather than manual raw watch reinstall. Rust evidence: pass. |
+| `FilesTest.WatcherDirectoryRemoval` | grouped | Grouped Files fixture | files/tests/models.rs::watcher_ignores_siblings_recreates_and_missing_once; Previously listed removed path moves to existing parent without error; verifies sibling listing. Rust evidence: pass. |
+| `FilesTest.MissingDirectoryReportsOnce` | grouped | Grouped Files fixture | files/tests/models.rs::watcher_ignores_siblings_recreates_and_missing_once; Explicit initial missing path error once after refresh; then can recover when recreated. Rust evidence: pass. |
+| `FilesTest.StaleListingAndDestruction` | grouped | Grouped Files fixture | files/tests/models.rs::search_stream_stale_list_and_drop; Replaces running listing/search with new folder and drops active lister safely. Rust evidence: pass. |
+| `FilesTest.AsynchronousTasksAndPaste` | direct | Direct Files fixture | files/tests/task.rs::asynchronous_tasks_and_paste; Async copy/cut conflict KeepBoth, rename start twice emits once, delete subtree. Rust evidence: pass. |
+| `FilesTest.ConflictResolutionAppliesToAll` | grouped | Grouped Files fixture | files/tests/task.rs::conflict_resolution_applies_to_all_and_duplicate_answers_are_refused; Apply-to-all only one prompt and both targets; grouped duplicate answer case. Rust evidence: pass. |
+| `FilesTest.DuplicateConflictAnswerIsRefused` | grouped | Grouped Files fixture | files/tests/task.rs::conflict_resolution_applies_to_all_and_duplicate_answers_are_refused; Wrong/current/next-unannounced IDs denied, first accepted at most once, actual second decision independent. Rust evidence: pass. |
+| `FilesTest.PasteIntoOwnFolderDuplicatesWithoutAsking` | direct | Direct Files fixture | files/tests/task.rs::paste_into_own_folder_duplicates_without_asking; Self-paste copies to numbered name with no prompts. Rust evidence: pass. |
+| `FilesTest.AsynchronousConflictAndCancel` | direct | Direct Files fixture | files/tests/task.rs::asynchronous_conflict_and_cancel; KeepBoth completion; cancel while waiting does not overwrite destination. Rust evidence: pass. |
+| `FilesTest.AdministratorFolderAsksBeforeTheHelper` | grouped | Grouped Files fixture | files/tests/task.rs::administrator_folder_asks_before_any_helper_call; files/tests/applications_folder.rs::administrator_folder_asks_before_the_helper; Nonroot temp folder; incorrect ID and conflict answer denied, rejected authorization cancels before helper; separate fake helper consent test. Rust evidence: pass. |
+| `FilesTest.ControllerTrashUndo` | grouped | Grouped Files fixture | files/tests/task.rs::controller_trash_undo_and_redo; Undo returns trash item and updates history. Rust evidence: pass. |
+| `FilesTest.ControllerTrashRedo` | grouped | Grouped Files fixture | files/tests/task.rs::controller_trash_undo_and_redo; Redo re-trashes item; new operation clears redo. Rust evidence: pass. |
+| `FilesTest.ControllerCopyUndo` | direct | Direct Files fixture | files/tests/task.rs::controller_copy_undo; Undo trashes copy only; original preserved and redo restores copy. Rust evidence: pass. |
+| `FilesTest.ControllerMergeHasNoUndo` | direct | Direct Files fixture | files/tests/task.rs::controller_merge_has_no_undo; Merge flag, both contents remain, undo unavailable. Rust evidence: pass. |
+| `FilesTest.ControllerMoveUndo` | direct | Direct Files fixture | files/tests/task.rs::controller_move_undo_uses_actual_kept_name_and_per_file_targets; Undo uses actual numbered kept file and different origins; redo uses kept name. Rust evidence: pass. |
+| `FilesTest.ControllerRenameAndMkdirUndo` | direct | Direct Files fixture | files/tests/task.rs::controller_rename_mkdir_undo_redo; Mkdir/rename undo-redo history both directions. Rust evidence: pass. |
+| `FilesTest.ControllerFailedUndoIsDropped` | grouped | Grouped Files fixture | files/tests/task.rs::controller_failed_undo_dropped_and_empty_trash_forgets_restores; Failed rename undo ENOENT leaves no bogus history. Rust evidence: pass. |
+| `FilesTest.ControllerEmptyTrashForgetsRestores` | direct | Direct Files fixture | files/tests/upstream_contract.rs::empty_trash_forgets_restore_but_keeps_earlier_unrelated_undo; Earlier unrelated rename history survives EmptyTrash, undo restores rename; discarded trash restore history unavailable. Rust evidence: pass. |
+| `FilesTest.CrossDeviceMove` | grouped | Grouped Files fixture | files/tests/task.rs::cross_device_move_without_mounting_anything; files/tests/fileops.rs::cross_device_move_and_changed_source_is_preserved; Observed actual different temp filesystem and cancellation, preserved symlink; added concurrent source mutation regression. No mount creation. Rust evidence: pass. |
+| `FilesTest.ProgressIncludesTotalsAndCurrentPath` | direct | Direct Files fixture | files/tests/task.rs::progress_includes_totals_current_path_and_origin_loop; Checks total bytes/items, progress monotonically increases, initial current path, dispatch on owner thread. Rust evidence: pass. |
+| `FilesTest.CopyThatCannotFitFailsBeforeWriting` | direct | Direct Files fixture | files/src/task.rs::parity_tests::copy_that_cannot_fit_fails_before_writing_but_sparse_fits; Injected target capacity in execute path: full file ENOSPC before writing, sparse fixture succeeds; no disk fill/real capacity integration. Rust evidence: pass. |
+| `FilesTest.PreparationSharesCancellation` | direct | Direct Files fixture | files/tests/task.rs::preparation_shares_cancellation; Shared atomic cancel across scan callback; scan aborts before mutation. Rust evidence: pass. |
+| `FilesTest.TaskDestructionWhileWaiting` | grouped | Grouped Files fixture | files/tests/task.rs::task_destruction_waiting_and_cancel_before_mutation; Dropping task waiting for rename conflict retains both files; pre-cancelled Task case shared. Rust evidence: pass. |
+| `FilesTest.AsynchronousErrorsAndMkdir` | grouped | Grouped Files fixture | files/tests/task.rs::asynchronous_errors_mkdir_and_link_drop; files/tests/task.rs::task_destruction_waiting_and_cancel_before_mutation; Mkdir success, unsupported URL ENOTSUP, pre-canceled mkdir leaves no path. Rust evidence: pass. |
+| `FilesTest.LinkDrop` | grouped | Grouped Files fixture | files/tests/task.rs::asynchronous_errors_mkdir_and_link_drop; Drop action Link creates pointing symlink and preserves source. Rust evidence: pass. |
+| `FilesTest.LinkDoesNotReplaceWhatItPointsTo` | direct | Direct Files fixture | files/tests/task.rs::link_does_not_replace_what_it_points_to; Aliased target replacement refused EINVAL, content retained, not symlink. Rust evidence: pass. |
+| `FilesTest.TypeDescriptionsAndIcons` | direct | Direct Files fixture | files/tests/mime_regressions.rs::upstream_type_descriptions_and_icons; Upstream English comments, text/file/folder/home icons, alias and inheritance, actual host locale path. Rust evidence: pass. |
 
 ### `files/tests/mime_sniffer_test.cpp`
 
 | Original case | Class | Status | Rust test / evidence |
 |---|---|---|---|
-| `MimeSnifferTest.LocalDirectoryDeletesSystemGlobs` | unported | Not verified | Not run as a corresponding Rust regression. |
+| `MimeSnifferTest.LocalDirectoryDeletesSystemGlobs` | partial | Partial Files fixture | files/tests/mime_regressions.rs::upstream_local_directory_adds_globs_and_magic; files/tests/mime_regressions.rs::upstream_local_directory_deletes_system_globs; files/tests/mime_contract.rs::user_directory_deletes_system_globs; 7 of 11 original MIME override samples match on pinned Toolkit; exact deleted-glob branch separately ignored by default and explicitly rerun failing: Makefile, GNUmakefile, function.m, libsample.so.6 differ due to __NOGLOBS__/remaining globs. Logs mime-regressions and mime-regressions-blocked. Do not count exact original case passed. Across both MIME rows, three exact ignored regressions were explicitly run: 0 passed / 3 failed (mime-regressions-blocked.log). Rust evidence: mixed. |
 
 ### `files/tests/thumbnailers_test.cpp`
 
 | Original case | Class | Status | Rust test / evidence |
 |---|---|---|---|
-| `ThumbnailersTest.RunsInstalledThumbnailer` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `ThumbnailersTest.ApplicationBundlesGoToTheirThumbnailer` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `ThumbnailersTest.ImagesStayInProcess` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `ThumbnailersTest.MediaGoStraightToTheThumbnailer` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `ThumbnailersTest.FontsGetAPageWithTheirLetters` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `ThumbnailersTest.CachedThumbnailsAreReadWithoutGenerating` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `ThumbnailersTest.TruncatedCacheEntryIsNotServed` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `ThumbnailersTest.FailureIsRemembered` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `ThumbnailersTest.HangingThumbnailerIsStopped` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `ThumbnailersTest.SkipsMissingPrograms` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `ThumbnailersTest.PicksUpNewThumbnailers` | unported | Not verified | Not run as a corresponding Rust regression. |
+| `ThumbnailersTest.RunsInstalledThumbnailer` | partial | Partial Files fixture | files/tests/thumbnails.rs::installed_thumbnailer_args_size_uri_and_unpublished_output; Handler descriptor tokens, dimensions and pixels validated; external positive cache publication/hit blocked by Toolkit API. Rust evidence: pass. |
+| `ThumbnailersTest.ApplicationBundlesGoToTheirThumbnailer` | partial | Partial Files fixture | files/tests/thumbnails.rs::bundles_route_to_their_handler_not_ordinary_directories; Bundle handler routing and ordinary folder exclusion; external cache publication unavailable. Rust evidence: pass. |
+| `ThumbnailersTest.ImagesStayInProcess` | direct | Direct Files fixture | files/tests/thumbnails.rs::images_stay_in_process_use_toolkit_cache; Toolkit image decoding and native normal cache entry without launching external handler. Rust evidence: pass. |
+| `ThumbnailersTest.MediaGoStraightToTheThumbnailer` | direct | Direct Files fixture | files/tests/thumbnails.rs::media_go_straight_to_handler; PDF/video extension routes to registered handler before native decode. Rust evidence: pass. |
+| `ThumbnailersTest.FontsGetAPageWithTheirLetters` | partial | Partial Files fixture | files/tests/thumbnails.rs::fonts_get_a_page_with_their_real_letters_without_a_display; files/tests/thumbnails.rs::script_only_face_is_not_substituted_by_the_pinned_gpui_backend; Opt-in font-previews uses genuine GPUI Fast/Lawn Toolkit Latin glyph mask, bounds and centered scaled page without a display. Pinned-font run 12/12, including real PDF. Arabic-only Noto face explicitly rejected rather than substituted; no external cache publication. Original full font-script and cache contract remains partial. Rust evidence: pass. |
+| `ThumbnailersTest.CachedThumbnailsAreReadWithoutGenerating` | partial | Partial Files fixture | files/tests/thumbnails.rs::images_stay_in_process_use_toolkit_cache; Native generated cache and existence check; pinned Toolkit has no validating cache-only lookup, cannot prove non-generating read. Rust evidence: pass. |
+| `ThumbnailersTest.TruncatedCacheEntryIsNotServed` | blocked | Blocked Files fixture | -; No Toolkit public non-generating validation/read API; behavior cannot be ported without changing Toolkit contract. Rust evidence: unrun. |
+| `ThumbnailersTest.FailureIsRemembered` | blocked | Blocked Files fixture | files/tests/thumbnails.rs::no_false_marker_for_failed_external_generator; Related regression passes: external failures do not write false native marker; cannot publish correct fail or success cache through pinned toolkit. Rust evidence: pass. |
+| `ThumbnailersTest.HangingThumbnailerIsStopped` | direct | Direct Files fixture | files/tests/thumbnails.rs::hanging_handler_is_stopped_as_a_group; Real isolated dummy external process 10s deadline and process-group cleanup. Rust evidence: pass. |
+| `ThumbnailersTest.SkipsMissingPrograms` | direct | Direct Files fixture | files/tests/thumbnails.rs::unsupported_handler_skips_missing_tryexec; Missing handler executable / TryExec skipped. Rust evidence: pass. |
+| `ThumbnailersTest.PicksUpNewThumbnailers` | direct | Direct Files fixture | files/tests/thumbnails.rs::picks_up_new_handlers; Handler installed in isolated descriptor directory picked up after refresh. Rust evidence: pass. |
 
 ### `files/tests/volume_manager_test.cpp`
 
 | Original case | Class | Status | Rust test / evidence |
 |---|---|---|---|
-| `VolumeManagerTest.LifecycleAndOperations` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `VolumeManagerTest.EncryptedVolumeUnlocksMountsAndLocks` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `VolumeManagerTest.SystemMountPointsAreLeftOut` | unported | Not verified | Not run as a corresponding Rust regression. |
+| `VolumeManagerTest.LifecycleAndOperations` | direct | Direct Files fixture | files/tests/volumes.rs::lifecycle_and_operations; files/tests/volumes.rs::stale_unmount_does_not_continue_after_owner_transition; Mock wire lifecycle, auth bit, owner transitions, mount/unmount/eject/power-off sequence, busy exclusion, errors. Peer owner transition mocked; no physical disk. Rust evidence: pass. |
+| `VolumeManagerTest.EncryptedVolumeUnlocksMountsAndLocks` | direct | Direct Files fixture | files/tests/volumes.rs::encrypted_volume_unlocks_mounts_and_locks; Cleartext maps to encrypted block; wrong passphrase, unlock+mount, unmount+lock, eject; peer fake only. Rust evidence: pass. |
+| `VolumeManagerTest.SystemMountPointsAreLeftOut` | direct | Direct Files fixture | files/tests/volumes.rs::system_mount_points_are_left_out; Synthetic mount points include root and allowed /mnt/media, hide system mounts; updates from signal. Rust evidence: pass. |
 
 ### `pdf/tests/pdf_test.cpp`
 
@@ -529,9 +529,9 @@ Upstream inputs retained in the inventory even when Cargo replaces CMake or an i
 * `clients/timedate/tests/CMakeLists.txt`: Build/fixture mapping. Rust test target(s) in clients/Cargo.toml and source modules; see original-case table above rather than counting build targets.
 * `clients/upower/CMakeLists.txt`: Build/fixture mapping. Cargo workspace and clients/Cargo.toml replace upstream build targets; original C++ library targets are not exported.
 * `clients/upower/tests/CMakeLists.txt`: Build/fixture mapping. Rust test target(s) in clients/Cargo.toml and source modules; see original-case table above rather than counting build targets.
-* `files/CMakeLists.txt`: Not verified. No packaging/fixture parity recorded.
-* `files/CutefishFilesConfig.cmake.in`: Not verified. No packaging/fixture parity recorded.
-* `files/tests/CMakeLists.txt`: Not verified. No packaging/fixture parity recorded.
+* `files/CMakeLists.txt`: Build/fixture mapping. Rust lawn-files crate and workspace; not C++ ABI/library packaging.
+* `files/CutefishFilesConfig.cmake.in`: Build/fixture mapping. Cargo workspace, no CMake config or binary compatibility.
+* `files/tests/CMakeLists.txt`: Build/fixture mapping. Cargo regression targets listed under files/tests; 91 original cases mapped individually.
 * `files/tests/testing.h`: Not verified. No packaging/fixture parity recorded.
 * `pdf/CMakeLists.txt`: Not verified. No packaging/fixture parity recorded.
 * `pdf/CutefishPdfConfig.cmake.in`: Not verified. No packaging/fixture parity recorded.

@@ -1,0 +1,7 @@
+Upstream case	Rust test	Status	Limits
+VolumeManagerTest.LifecycleAndOperations	volumes::lifecycle_and_operations	pass (peer)	Actual wire/serialized ops + mocked NameOwnerChanged in peer; real owner routing requires daemon mode CI.
+VolumeManagerTest.EncryptedVolumeUnlocksMountsAndLocks	volumes::encrypted_volume_unlocks_mounts_and_locks	pass (peer)	Fake encrypted devices only; no real cryptsetup, D-Bus authorization or hardware.
+VolumeManagerTest.SystemMountPointsAreLeftOut	volumes::system_mount_points_are_left_out	pass (peer)	Synthetic object map + PropertiesChanged; no actual mounts.
+FilesTest.AdministratorFolderAsksBeforeTheHelper	applications_folder::administrator_folder_asks_before_the_helper	partial; direct helper boundary passed (peer)	Checks canonical folder, permission, once-only consent and no D-Bus call if rejected. Task-level authorization request IDs, wrong answer IDs, conflict IDs, canceled task state belong to task integration test owned separately.
+(new regression)	applications_folder::helper_wire_contract_and_failure_mapping	pass (peer)	Checks prepare/publish/release/discard exact lower-case methods, argument ordering and remote error/empty reply handling on fake service only.
+(new regression)	volumes::stale_unmount_does_not_continue_after_owner_transition	pass (peer)	Delayed Unmount response from prior generation cannot send next Eject; peer emits simulated bus ownership changes, real routing requires daemon CI.

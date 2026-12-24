@@ -87,10 +87,10 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 | `files/trash_monitor` | trash_monitor.cpp, trash_monitor.h | Adapted Files module | src/trash_monitor.rs::TrashMonitor; src/model.rs::FileWatcher. Worker discovers watches and updates empty property; exponential retry. Original timed failure-backoff case subsequently tested in all-reviewed.log. |
 | `files/url` | url.cpp, url.h | Adapted Files module | src/url.rs::Url; Lawn Toolkit base/url.rs percent encoders. Files-specific byte-preserving URL operations, using Toolkit escaping; no C++ value ABI. |
 | `files/volume_manager` | volume_manager.cpp, volume_manager.h | Ported Files module | src/volume.rs::VolumeManager/Volume; lawn-framework-common::delivery. Original UDisks names/interfaces, PathBuf device/mountpoint bytes, unique-owner pinning, serialized drive operations and generation-safe callbacks. All hardware fake. |
-| `pdf/document` | document.cpp, document.h | Not verified | No verified Rust equivalent recorded. |
-| `pdf/system_fonts` | system_fonts.cpp | Not verified | No verified Rust equivalent recorded. |
-| `pdf/system_fonts_p` | system_fonts_p.h | Not verified | No verified Rust equivalent recorded. |
-| `pdf/thumbnailer` | thumbnailer.cpp | Not verified | No verified Rust equivalent recorded. |
+| `pdf/document` | document.cpp, document.h | Rust implementation; native verified | pdf/src/lib.rs, pdf/src/ffi.rs; construction, geometry, render/text/cache/links/outline/find and position; Rust errors/ownership replace C++ ABI. |
+| `pdf/system_fonts` | system_fonts.cpp | Rust implementation; native verified | pdf/src/fonts.rs and generated Fontconfig bindings; real SFNT/LRU and synthetic TTC tests, system font fallback; only Linux x86_64 ABI verified. |
+| `pdf/system_fonts_p` | system_fonts_p.h | Rust implementation; native verified | pdf/src/fonts.rs; private PDFium FontInfo callback and Fontconfig adapter, including selected TTC face; see pdf/PORT.md. |
+| `pdf/thumbnailer` | thumbnailer.cpp | Rust implementation; native verified | pdf/src/bin/lawn-pdf-thumbnailer.rs; headless PNG, local filenames and explicit failure. Descriptor→subprocess→real PDFium covered by Files integration. |
 
 ## Original tests
 
@@ -102,8 +102,8 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 |---|---:|---:|---:|---:|---:|---:|
 | clients | 71 | 91 | 10 | 1 | 0 | 173 |
 | files | 36 | 43 | 8 | 4 | 0 | 91 |
-| pdf | 0 | 0 | 0 | 0 | 11 | 11 |
-| All | 107 | 134 | 18 | 5 | 11 | 275 |
+| pdf | 11 | 0 | 0 | 0 | 0 | 11 |
+| All | 118 | 134 | 18 | 5 | 0 | 275 |
 
 ### `clients/accounts/tests/account_picture_test.cpp`
 
@@ -483,17 +483,17 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 
 | Original case | Class | Status | Rust test / evidence |
 |---|---|---|---|
-| `PdfTest.PagesHaveTheirCountAndShownSize` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `PdfTest.ThumbnailUsesOnlyTheFirstPageAndHonorsRotation` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `PdfTest.PagesRenderAtAScaleAndInParts` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `PdfTest.TextHasItsCharactersAndBoxes` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `PdfTest.LinksGoToAPageOrAnAddress` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `PdfTest.TheOutlineIsATree` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `PdfTest.StandardFontsDrawWhateverFontsTheSystemHas` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `PdfTest.TurnedAndCroppedPagesShowTheirPositions` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `PdfTest.APasswordIsAskedForAndChecked` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `PdfTest.DamagedAndMissingFilesAreUnreadable` | unported | Not verified | Not run as a corresponding Rust regression. |
-| `PdfTest.CallsFromSeveralThreadsTakeTurns` | unported | Not verified | Not run as a corresponding Rust regression. |
+| `PdfTest.PagesHaveTheirCountAndShownSize` | direct | Pinned native PDFium fixture | pdf/tests/document.rs::pages_have_their_count_and_shown_size; genuine 8158 runtime; see pdf/PORT.md. |
+| `PdfTest.ThumbnailUsesOnlyTheFirstPageAndHonorsRotation` | direct | Pinned native PDFium fixture | pdf/tests/document.rs::thumbnail_first_page_honors_rotation; genuine 8158 runtime; see pdf/PORT.md. |
+| `PdfTest.PagesRenderAtAScaleAndInParts` | direct | Pinned native PDFium fixture | pdf/tests/document.rs::pages_render_at_scale_and_in_parts; genuine 8158 runtime; see pdf/PORT.md. |
+| `PdfTest.TextHasItsCharactersAndBoxes` | direct | Pinned native PDFium fixture | pdf/tests/document.rs::text_has_characters_and_boxes; genuine 8158 runtime; see pdf/PORT.md. |
+| `PdfTest.LinksGoToAPageOrAnAddress` | direct | Pinned native PDFium fixture | pdf/tests/document.rs::links_to_page_or_address; genuine 8158 runtime; see pdf/PORT.md. |
+| `PdfTest.TheOutlineIsATree` | direct | Pinned native PDFium fixture | pdf/tests/document.rs::outline_is_a_tree; genuine 8158 runtime; see pdf/PORT.md. |
+| `PdfTest.StandardFontsDrawWhateverFontsTheSystemHas` | direct | Pinned native PDFium fixture | pdf/tests/document.rs::standard_fonts_draw; genuine 8158 runtime; see pdf/PORT.md. |
+| `PdfTest.TurnedAndCroppedPagesShowTheirPositions` | direct | Pinned native PDFium fixture | pdf/tests/document.rs::turned_and_cropped_positions; genuine 8158 runtime; see pdf/PORT.md. |
+| `PdfTest.APasswordIsAskedForAndChecked` | direct | Pinned native PDFium fixture | pdf/tests/document.rs::password_requested_and_checked; genuine 8158 runtime; see pdf/PORT.md. |
+| `PdfTest.DamagedAndMissingFilesAreUnreadable` | direct | Pinned native PDFium fixture | pdf/tests/document.rs::damaged_and_missing_files_are_unreadable; genuine 8158 runtime; see pdf/PORT.md. |
+| `PdfTest.CallsFromSeveralThreadsTakeTurns` | direct | Pinned native PDFium fixture | pdf/tests/document.rs::calls_from_several_threads_take_turns; genuine 8158 runtime; see pdf/PORT.md. |
 
 ## Build files, descriptors and test fixtures
 
@@ -533,10 +533,10 @@ Upstream inputs retained in the inventory even when Cargo replaces CMake or an i
 * `files/CutefishFilesConfig.cmake.in`: Build/fixture mapping. Cargo workspace, no CMake config or binary compatibility.
 * `files/tests/CMakeLists.txt`: Build/fixture mapping. Cargo regression targets listed under files/tests; 91 original cases mapped individually.
 * `files/tests/testing.h`: Not verified. No packaging/fixture parity recorded.
-* `pdf/CMakeLists.txt`: Not verified. No packaging/fixture parity recorded.
-* `pdf/CutefishPdfConfig.cmake.in`: Not verified. No packaging/fixture parity recorded.
-* `pdf/cutefish-pdf.map`: Not verified. No packaging/fixture parity recorded.
-* `pdf/cutefish-pdf.thumbnailer.in`: Not verified. No packaging/fixture parity recorded.
-* `pdf/pdfium-sources.cmake`: Not verified. No packaging/fixture parity recorded.
-* `pdf/tests/CMakeLists.txt`: Not verified. No packaging/fixture parity recorded.
-* `pdf/tests/data/protected.pdf`: Not verified. No packaging/fixture parity recorded.
+* `pdf/CMakeLists.txt`: Build/fixture mapping. Rust crate and pdf/native/CMakeLists.txt; original 433-unit native source inventory consumed, standalone library and CLI; different build targets.
+* `pdf/CutefishPdfConfig.cmake.in`: Build/fixture mapping. Cargo crate instead of the C++ CMake config. Not a C++ binary-compatible replacement.
+* `pdf/cutefish-pdf.map`: Build/fixture mapping. pdf/native exports 51 PDFium C symbols for Rust, not upstream C++ Cutefish symbol versions.
+* `pdf/cutefish-pdf.thumbnailer.in`: Build/fixture mapping. pdf/lawn-pdf.thumbnailer, installed PATH executable; verified via real Files→CLI test.
+* `pdf/pdfium-sources.cmake`: Build/fixture mapping. Native CMake consumes exact pinned upstream inventory with checksum; no independent PDF engine or alternate list.
+* `pdf/tests/CMakeLists.txt`: Build/fixture mapping. cargo test -p lawn-framework-pdf with real pinned native library; see pdf/PORT.md.
+* `pdf/tests/data/protected.pdf`: Build/fixture mapping. Byte-for-byte upstream fixture in pdf/tests/data/protected.pdf; attribution/checksums in its fixture notes.

@@ -31,3 +31,5 @@ The private fixtures use a dedicated `dbus-daemon` without activation directorie
 | MultipleAdapters | model_filters_order_multiple_adapters |
 
 Additional fixture: `rfkill_abi_fixture` (kernel event bytes only). Coverage is scenario-level, not assertion-by-assertion equivalence: current fixtures do not drive physical pairing or radio switches, the notification service on a real desktop, every media/profile method, multiple devices' firmware strings, or operations on a physical second adapter.
+
+Private transport: the default tests use a temporary dbus-daemon (never the system bus). With Unix listen disabled, run `LAWN_TEST_PEER=1 cargo test -p lawn-clients bluez` on a zbus in-memory P2P channel. In peer mode owner changes are authored by the fixture; bus-daemon routing and physical radios are not exercised.

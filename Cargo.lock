@@ -2741,6 +2741,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "lawn-framework-pdf"
+version = "0.1.0"
+dependencies = [
+ "lawn-toolkit",
+ "libloading",
+ "tempfile",
+]
+
+[[package]]
 name = "lawn-locale-icu"
 version = "0.1.0"
 source = "git+https://github.com/os-medusa/lawn-toolkit?rev=05facb22b33c24c1bb4f5f166d25b420b448a989#05facb22b33c24c1bb4f5f166d25b420b448a989"

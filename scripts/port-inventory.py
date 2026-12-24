@@ -45,7 +45,7 @@ with (ROOT/"docs"/"coverage.tsv").open() as fin:
 
 # Conservative evidence categories, not an assertion of complete daemon/hardware parity.
 grades = {
-    'direct': {'Direct Files fixture','Original stateful wire scenario','Verified on D-Bus peer','Peer fixture tested','Private wire test','Model fixture tested',
+    'direct': {'Pinned native PDFium fixture','Direct Files fixture','Original stateful wire scenario','Verified on D-Bus peer','Peer fixture tested','Private wire test','Model fixture tested',
                'Profile/form wire regression','SPA/model fixture tested','Numerical fixture tested','Private wire + model test'},
     'grouped': {'Grouped Files fixture','Grouped source-specific fixture; not assertion-for-assertion','Grouped fixture coverage','Grouped peer scenario','Grouped model fixture'},
     'partial': {'Partial Files fixture','Broker-only unique-owner replacement not run; peer wire lifecycle tested','Partial fixture coverage; native scenario not verified','Snapshot model fixture','Typed profile fixture',

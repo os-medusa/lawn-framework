@@ -1,0 +1,5 @@
+# Binary document fixtures, including the original password-protected file.
+*.pdf binary
+# Preserve verbatim upstream license notices, including their original spacing.
+pdf/native/licenses/AGG-COPYING -whitespace
+pdf/native/licenses/bigint-LICENSE -whitespace

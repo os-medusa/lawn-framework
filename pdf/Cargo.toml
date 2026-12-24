@@ -1,0 +1,14 @@
+[package]
+name = "lawn-framework-pdf"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Headless PDF documents and thumbnails using the pinned PDFium C API"
+
+[dependencies]
+libloading = "=0.8.9"
+lawn-toolkit.workspace = true
+
+[dev-dependencies]
+tempfile = "3"

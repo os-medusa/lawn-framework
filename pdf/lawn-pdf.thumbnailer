@@ -1,0 +1,4 @@
+[Thumbnailer Entry]
+TryExec=lawn-pdf-thumbnailer
+Exec=lawn-pdf-thumbnailer %i %o %s
+MimeType=application/pdf;

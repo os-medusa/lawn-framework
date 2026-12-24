@@ -1,0 +1,29 @@
+lawn-framework-pdf and the companion PDFium build: source notice index
+
+Rust port and synthetic test inputs adapted from Cutefish Framework at
+9c61873bfd63350b4d37955f367f7a102866e289 (Reion Wong; BSD-3-Clause).
+The original copyright is retained; see Cutefish-Framework-LICENSE.
+Fontconfig's header notice is reproduced in ../Fontconfig-LICENSE.
+
+PDFium 99da130a26ad610843d041a509efd8ea68cc05b7 (Chromium 8158):
+Copyright 2014 The PDFium Authors. Original code copyright 2014 Foxit
+Software Inc., including the embedded Foxit font data. See ../PDFium-LICENSE.
+The pinned PDFium tree includes its modified AGG 2.3 (AGG-COPYING),
+Big Integer Library (bigint-LICENSE) and FreeType psnames tables
+(FreeType-FTL.txt). Portions of this software are copyright (C) The
+FreeType Project (www.freetype.org); all rights reserved.
+
+The bsd-licensed build_config.h (2012) and buildflag.h (2015) are
+copyright The Chromium Authors at Chromium build revision
+0c62137b8623a3fab2c6aa5d7c94f719b3aa31f6. License text:
+https://chromium.googlesource.com/chromium/src/+/refs/branch-heads/8158/LICENSE
+(Chromium-LICENSE).
+
+Header dependencies materialized by upstream scripts/fetch-pdfium.sh:
+- dragonbox beeeef91cf6fef89a4d4ba5e95d47ca64ccb3a44,
+  copyright 2020-2025 Junekey Jeon (Boost license alternative).
+- fast_float 42f254836ee416ffcf2f4e6576260003ac33d48c
+  (MIT license alternative, see fast_float-LICENSE-MIT).
+
+Distribution packages should retain their own system library notices
+and any additional notices applicable to the binaries they ship.

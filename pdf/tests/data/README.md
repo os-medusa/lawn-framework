@@ -1,0 +1,5 @@
+# PDF test fixtures
+
+`sample.pdf`, `rotated.pdf`, `crop-0.pdf`, `crop-90.pdf`, `crop-180.pdf`, and `crop-270.pdf` are synthetic PDFs generated from the original `samplePdf`, `pdfOf`, and `turnedPdf` test object definitions in [pdf/tests/pdf_test.cpp](https://github.com/cutefishos/cutefish-framework/blob/9c61873bfd63350b4d37955f367f7a102866e289/pdf/tests/pdf_test.cpp) (Reion Wong, BSD-3-Clause). The 180° case additionally exercises the same generator.
+
+`protected.pdf` is an unchanged test asset from [upstream](https://github.com/cutefishos/cutefish-framework/blob/9c61873bfd63350b4d37955f367f7a102866e289/pdf/tests/data/protected.pdf), git blob `888edae3d2d612a2e4a4338184b66636c5ad08b9`, SHA-256 `65f9aaf9a81cab37409a6ed5cc4d639521da6be0821d3d944f36cf085a7c3114`. Upstream identifies it as a Ghostscript pdfwrite fixture with the public test password `secret`. It is included only to verify normal PDFium open/error behavior; no PDF or password is recovered or reconstructed. Upstream framework license is retained at the workspace root.

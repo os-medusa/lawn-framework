@@ -2,15 +2,24 @@
 
 Rust port of Cutefish Framework for Medusa OS Linux, alongside [Lawn Toolkit](https://github.com/os-medusa/lawn-toolkit). The [coverage matrix](docs/port-status.md) tracks actual upstream modules and tests, including what is still missing. This project does not replace system services and is not yet a complete port.
 
-## Published coverage
+## Crates and tested scope
 
-All eleven upstream client groups have Rust implementations. This is **not** a claim of full parity or a C++ ABI replacement. The [original module/test matrix](docs/port-status.md) and [NetworkManager wire-model crosswalk](clients/networkmanager/PORT.md) distinguish verified scenarios, consolidated or model-only tests and open behavior. See also [system-service clients](clients/PORTING.md), [PackageKit transaction ownership](clients/packagekit/PORT.md), [audio/native PipeWire](clients/audio/README.md), [BlueZ](clients/bluez/PORTING.md) and [display](clients/display/README.md). Files is included; PDF is not part of this checkpoint. See the [Files module inventory](files/docs/upstream-modules.tsv), [91 original Files cases](files/docs/upstream-tests.tsv), [task semantics](files/docs/task.md), [volumes](files/docs/volume.md) and [thumbnail cache boundary](files/THUMBNAILS.md). Files uses the pinned Toolkit’s MIME, event loop and locale APIs; building Files requires the ICU development files (e.g. libicu-dev).
+| Crate | What it provides | Evidence |
+| --- | --- | --- |
+| [lawn-clients](clients/README.md) | Eleven service groups: Accounts, Appearance, audio/PipeWire, BlueZ, display, fprint, NetworkManager, PackageKit, PowerProfiles, TimeDate and UPower. The wire keeps the original service, interface, object and method names. | [173 original scenarios](docs/port-status.md#original-tests), [NetworkManager](clients/networkmanager/PORT.md), [audio](clients/audio/README.md), [PackageKit](clients/packagekit/PORT.md) |
+| [lawn-files](files/README.md) | Byte-preserving paths, listings/search, file tasks, trash, volumes, MIME and XDG thumbnails. | [91 original scenarios](files/docs/upstream-tests.tsv), [file safety](files/docs/files-safety.md), [cache/text limitations](files/THUMBNAILS.md) |
+| [lawn-framework-pdf](pdf/README.md) | Headless document access, text, links, outline, tiled rendering and a thumbnailer. Uses actual PDFium chromium/8158, not a Rust PDF engine. | [11 original scenarios](pdf/PORT.md), plus supplemental native and packaging checks |
+| lawn-framework-common | Original gettext domain, 23 unchanged catalogs, and a small worker-to-owner-loop adapter built on the Lawn Toolkit loop. | [Shared tests](common/tests) |
+
+This is a Rust API, not a C++ ABI shim. The [module-by-module and case-by-case matrix](docs/port-status.md) separates direct fixtures, grouped coverage, partial scenarios and external blockers. See the [final locked test counts and limitations](docs/verification/final.md). A green workspace does not prove hardware, desktop-daemon or policy parity.
 
 ## Build and verify
 
-Use Rust stable with Cargo (2024 edition), a Linux C toolchain, pkg-config and a D-Bus daemon for private test sessions. Cargo must have read access to the private sibling repository `os-medusa/lawn-toolkit`; use your normal Git credential helper, never a token in Cargo.toml. The dependency is pinned by its full Git revision; Toolkit's default GPUI feature is disabled. Framework service/object/interface names and gettext domains remain their upstream names.
+Use Rust stable with Cargo (2024 edition), a Linux C toolchain, pkg-config, ICU development headers and a D-Bus daemon for isolated private test sessions. The PDF crate’s test suite needs the [pinned native build](pdf/README.md#build-and-run). Cargo must have read access to the private sibling repository `os-medusa/lawn-toolkit`; use your normal Git credential helper, never a token in Cargo.toml. The dependency is pinned by its full Git revision; Toolkit's default GPUI feature is disabled. Framework service/object/interface names and gettext domains remain their upstream names.
 
 ```sh
+# Build the pinned PDFium runtime as in pdf/README.md first.
+export LAWN_PDFIUM_LIBRARY="$PWD/build/pdfium/liblawn-pdfium-8158.so"
 CARGO_NET_GIT_FETCH_WITH_CLI=true cargo test --workspace --locked
 cargo tree --workspace -e features
 python3 scripts/port-inventory.py /path/to/cutefish-framework --check

@@ -4,7 +4,7 @@ Rust port of Cutefish Framework for Medusa OS Linux, alongside [Lawn Toolkit](ht
 
 ## Published coverage
 
-This stage exposes the original time/date and power-profile clients, plus the framework's own gettext domain. The six corresponding upstream client regression cases were exercised over paired D-Bus connections to fake services. A broker/hardware/polkit result is not implied. Other client groups, Files and PDF are not part of this snapshot. See the matrix for each original module and test.
+This stage includes Accounts, Appearance, fingerprint readers/enrollment, PackageKit, PowerProfiles, TimeDate and UPower, together with the framework gettext domain. The [service matrix](clients/PORTING.md) and [PackageKit crosswalk](clients/packagekit/PORT.md) distinguish a literal regression from several scenarios combined into a single harness. See [all original sources and tests](docs/port-status.md) for remaining work, including NetworkManager, BlueZ, audio, displays, Files and PDF. This snapshot does not claim that the complete first stage is done.
 
 ## Build and verify
 
@@ -26,4 +26,4 @@ Ported from [cutefishos/cutefish-framework](https://github.com/cutefishos/cutefi
 
 See [test isolation and CI setup](docs/testing.md) for the precise test boundaries.
 
-In the cloud test environment, all six client tests plus two common tests passed; the original Russian catalog was exercised by a separate process. On a restricted Linux host without Unix listener permission, run `LAWN_TEST_PEER=1 cargo test --workspace --locked` for this stage. Run without this flag on a host capable of a fresh private broker.
+On Linux hosts that forbid Unix listeners, these service tests can run over explicit fake D-Bus peers: `LAWN_TEST_PEER=1 cargo test --workspace --locked`. Run without this flag on a host capable of a fresh private broker. No command here installs packages, changes profiles or user accounts, or adjusts the actual clock.

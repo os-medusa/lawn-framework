@@ -56,6 +56,10 @@ impl Clock {
                     .contains(zbus::message::Flags::AllowInteractiveAuth),
             Ordering::SeqCst,
         );
+        // An arbitrary fixture condition, not a real system policy.
+        if !v && self.tz == "Europe/Refuse" {
+            return Err(zbus::fdo::Error::AccessDenied("NTP denied".into()));
+        }
         self.ntp = v;
         self.n_t_p_changed(&emitter).await?;
         Ok(())
@@ -94,8 +98,8 @@ fn clock() -> (
     let b = Bus::new();
     let flag = Arc::new(AtomicBool::new(false));
     let _fake = b.serve(
-        td::PATH,
-        td::SERVICE,
+        "/org/freedesktop/timedate1",
+        "org.freedesktop.timedate1",
         Clock {
             tz: "Asia/Singapore".into(),
             ntp: true,
@@ -191,8 +195,8 @@ fn profiles() -> (
     let ev = EventLoop::new().unwrap();
     let refuse = Arc::new(AtomicBool::new(false));
     let service = bus.serve(
-        pp::PATH,
-        pp::SERVICE,
+        "/org/freedesktop/UPower/PowerProfiles",
+        "org.freedesktop.UPower.PowerProfiles",
         Profiles {
             active: "balanced".into(),
             degraded: "".into(),
@@ -230,12 +234,22 @@ fn a_chosen_profile_shows_at_once() {
         service
             .native()
             .object_server()
-            .interface::<_, Profiles>(pp::PATH),
+            .interface::<_, Profiles>("/org/freedesktop/UPower/PowerProfiles"),
     )
     .unwrap();
     pump(&ev, || {
         async_io::block_on(svc.get()).active == "power-saver"
     });
+    // The marker follows the property echo on its ordered stream. Reading the
+    // service value alone only proves the setter ran, not that the echo was dispatched.
+    async_io::block_on(async {
+        let mut f = svc.get_mut().await;
+        f.degraded = "echo-barrier".into();
+        f.performance_degraded_changed(svc.signal_emitter())
+            .await
+            .unwrap();
+    });
+    pump(&ev, || m.performance_degraded() == "echo-barrier");
     m.set_active_profile("turbo");
     assert_eq!(changes.get(), 1);
     assert_eq!(m.active_profile(), "power-saver");
@@ -255,7 +269,7 @@ fn follows_the_daemon() {
         service
             .native()
             .object_server()
-            .interface::<_, Profiles>(pp::PATH),
+            .interface::<_, Profiles>("/org/freedesktop/UPower/PowerProfiles"),
     )
     .unwrap();
     let degraded = Rc::new(Cell::new(0));
@@ -280,4 +294,71 @@ fn follows_the_daemon() {
     });
     assert_eq!(degraded.get(), 1);
     assert_eq!(lists.get(), 1);
+}
+
+#[test]
+fn no_bus_does_not_retain_callbacks() {
+    let ev = EventLoop::new().unwrap();
+    let m = td::TimeDate::new(&ev, None);
+    let retained = Rc::new(());
+    let a = retained.clone();
+    m.set_ntp(
+        true,
+        Some(Box::new(move |_| {
+            drop(a);
+            panic!("unexpected null-bus completion")
+        })),
+    );
+    let b = retained.clone();
+    m.set_timezone(
+        "UTC",
+        Some(Box::new(move |_| {
+            drop(b);
+            panic!("unexpected null-bus completion")
+        })),
+    );
+    assert_eq!(Rc::strong_count(&retained), 1);
+    assert!(!m.is_available());
+    assert!(m.timezone().is_empty());
+    assert!(!m.ntp());
+    ev.dispatch().unwrap();
+}
+
+#[test]
+fn setter_reports_errors_even_without_completion() {
+    use lawn_toolkit::base::logging::{LogLevel, set_handler};
+    use std::sync::Mutex;
+    // The handler captures the relevant fixture messages without filtering other
+    // tests' ordinary logger output.
+    let lines = Arc::new(Mutex::new(Vec::new()));
+    let sink = lines.clone();
+    struct Restore;
+    impl Drop for Restore {
+        fn drop(&mut self) {
+            set_handler(None)
+        }
+    }
+    let _restore = Restore;
+    set_handler(Some(Arc::new(move |category, level, text| {
+        if category.name() == "lawn.framework.timedate" && level == LogLevel::Warning {
+            sink.lock().unwrap().push(text.to_owned());
+        }
+    })));
+    let (_bus, _fake, ev, m, _auth) = clock();
+    let result = Rc::new(RefCell::new(None));
+    m.set_timezone("Europe/Refuse", reply(&result));
+    pump(&ev, || result.borrow().is_some());
+    m.set_ntp(false, None);
+    m.set_timezone("Nowhere/Land", None);
+    pump(&ev, || {
+        let lines = lines.lock().unwrap();
+        lines
+            .iter()
+            .any(|s| s == "Failed to change automatic time sync: NTP denied")
+            && lines
+                .iter()
+                .any(|s| s == "Failed to set timezone: Invalid or not installed time zone")
+    });
+    assert!(m.ntp());
+    assert_eq!(m.timezone(), "Europe/Refuse");
 }

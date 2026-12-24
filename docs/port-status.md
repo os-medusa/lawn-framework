@@ -15,10 +15,10 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 
 | Upstream module | Paired header/source | Status | Evidence or gap |
 |---|---|---|---|
-| `clients/accounts/account_picture` | account_picture.cpp, account_picture.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/accounts/accounts_manager` | accounts_manager.cpp, accounts_manager.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/accounts/user_account` | user_account.cpp, user_account.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/appearance/appearance` | appearance.cpp, appearance.h | Not verified | No verified Rust equivalent recorded. |
+| `clients/accounts/account_picture` | account_picture.cpp, account_picture.h | Filesystem fixture tested | clients/accounts/account_picture.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
+| `clients/accounts/accounts_manager` | accounts_manager.cpp, accounts_manager.h | Peer-tested client surface | clients/accounts/accounts_manager.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
+| `clients/accounts/user_account` | user_account.cpp, user_account.h | Peer-tested client surface | clients/accounts/user_account.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
+| `clients/appearance/appearance` | appearance.cpp, appearance.h | Peer-tested client surface | clients/appearance/mod.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
 | `clients/audio/audio_model` | audio_model.cpp, audio_model.h | Not verified | No verified Rust equivalent recorded. |
 | `clients/audio/audio_object` | audio_object.cpp, audio_object.h | Not verified | No verified Rust equivalent recorded. |
 | `clients/audio/backend` | backend.cpp, backend.h | Not verified | No verified Rust equivalent recorded. |
@@ -31,10 +31,10 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 | `clients/display/night_light` | night_light.cpp, night_light.h | Not verified | No verified Rust equivalent recorded. |
 | `clients/display/output_model` | output_model.cpp, output_model.h | Not verified | No verified Rust equivalent recorded. |
 | `clients/display/screen` | screen.cpp, screen.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/fprint/device_session` | device_session.cpp, device_session.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/fprint/fingerprint_enrollment` | fingerprint_enrollment.cpp, fingerprint_enrollment.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/fprint/fingerprint_finger` | fingerprint_finger.cpp, fingerprint_finger.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/fprint/fingerprint_reader` | fingerprint_reader.cpp, fingerprint_reader.h | Not verified | No verified Rust equivalent recorded. |
+| `clients/fprint/device_session` | device_session.cpp, device_session.h | Peer-tested client surface | clients/fprint/mod.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
+| `clients/fprint/fingerprint_enrollment` | fingerprint_enrollment.cpp, fingerprint_enrollment.h | Peer-tested client surface | clients/fprint/enrollment.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
+| `clients/fprint/fingerprint_finger` | fingerprint_finger.cpp, fingerprint_finger.h | Peer-tested client surface | clients/fprint/mod.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
+| `clients/fprint/fingerprint_reader` | fingerprint_reader.cpp, fingerprint_reader.h | Peer-tested client surface | clients/fprint/reader.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
 | `clients/networkmanager/client` | client.cpp, client.h | Not verified | No verified Rust equivalent recorded. |
 | `clients/networkmanager/connections` | connections.cpp, connections.h | Not verified | No verified Rust equivalent recorded. |
 | `clients/networkmanager/handler` | handler.cpp, handler.h | Not verified | No verified Rust equivalent recorded. |
@@ -49,14 +49,14 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 | `clients/networkmanager/vpn_schema` | vpn_schema.cpp, vpn_schema.h | Not verified | No verified Rust equivalent recorded. |
 | `clients/networkmanager/vpn_utils` | vpn_utils.cpp, vpn_utils.h | Not verified | No verified Rust equivalent recorded. |
 | `clients/networkmanager/wifi_utils` | wifi_utils.cpp, wifi_utils.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/packagekit/installer` | installer.cpp, installer.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/packagekit/transaction` | transaction.cpp, transaction.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/packagekit/updates` | updates.cpp, updates.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/powerprofiles/power_profiles` | power_profiles.cpp, power_profiles.h | Verified on D-Bus peer | clients/powerprofiles/mod.rs; 4 original scenarios passed with injected service. No real machine power profile was read or modified. |
-| `clients/timedate/time_date` | time_date.cpp, time_date.h | Verified on D-Bus peer | clients/timedate/mod.rs; both original time_date_test.cpp scenarios passed; no real clock changes, daemon/polkit not exercised. |
-| `clients/upower/battery_status` | battery_status.cpp, battery_status.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/upower/device` | device.cpp, device.h | Not verified | No verified Rust equivalent recorded. |
-| `common/framework_i18n` | framework_i18n.h | Verified | common/framework_i18n.rs delegates to the pinned Toolkit. tests/domain.rs checks binding, no application-domain switch, named plural fallback and contextual fallback. GNU msgfmt compiled all 23 original catalogs. |
+| `clients/packagekit/installer` | installer.cpp, installer.h | Peer-tested client surface | clients/packagekit/installer.rs. See clients/packagekit/PORT.md: all 19 original cases plus legacy Package and two owner-replacement regressions on a synthetic private D-Bus peer. No actual installation or package backend. |
+| `clients/packagekit/transaction` | transaction.cpp, transaction.h | Peer-tested client surface | clients/packagekit/transaction.rs. See clients/packagekit/PORT.md: all 19 original cases plus legacy Package and two owner-replacement regressions on a synthetic private D-Bus peer. No actual installation or package backend. |
+| `clients/packagekit/updates` | updates.cpp, updates.h | Peer-tested client surface | clients/packagekit/updates.rs. See clients/packagekit/PORT.md: all 19 original cases plus legacy Package and two owner-replacement regressions on a synthetic private D-Bus peer. No actual installation or package backend. |
+| `clients/powerprofiles/power_profiles` | power_profiles.cpp, power_profiles.h | Verified on D-Bus peer | clients/powerprofiles/mod.rs; 4 original scenarios passed with injected service, independent wire constants and a post-echo marker. No real machine power profile was read or modified. |
+| `clients/timedate/time_date` | time_date.cpp, time_date.h | Verified on D-Bus peer | clients/timedate/mod.rs; both original scenarios passed; also checks Toolkit logging on rejected writes and callback lifetime on a missing bus; no real clock changes, daemon/polkit not exercised. |
+| `clients/upower/battery_status` | battery_status.cpp, battery_status.h | Peer-tested client surface | clients/upower/battery_status.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
+| `clients/upower/device` | device.cpp, device.h | Peer-tested client surface | clients/upower/device.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
+| `common/framework_i18n` | framework_i18n.h | Verified | common/framework_i18n.rs delegates to the pinned Toolkit. tests/domain.rs checks binding, no application-domain switch, named plural fallback and contextual fallback. GNU msgfmt compiled all 23 original catalogs. tests/russian.rs compiled and used the original translated PO in an isolated GNU locale process. |
 | `files/applications_folder` | applications_folder.cpp | Not verified | No verified Rust equivalent recorded. |
 | `files/applications_folder_p` | applications_folder_p.h | Not verified | No verified Rust equivalent recorded. |
 | `files/async_p` | async_p.cpp, async_p.h | Not verified | No verified Rust equivalent recorded. |
@@ -100,20 +100,20 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 
 | Original case | Status | Rust test / evidence |
 |---|---|---|
-| `AccountPictureTest.ListsThePresetFilesSorted` | Not verified | Not run as a corresponding Rust regression. |
-| `AccountPictureTest.PicksOneOfThePresets` | Not verified | Not run as a corresponding Rust regression. |
-| `AccountPictureTest.NoPresetsPickNothing` | Not verified | Not run as a corresponding Rust regression. |
-| `AccountPictureColor.IsTheSameForOneUserName` | Not verified | Not run as a corresponding Rust regression. |
+| `AccountPictureTest.ListsThePresetFilesSorted` | Grouped fixture coverage | clients/accounts/account_picture.rs::presets. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `AccountPictureTest.PicksOneOfThePresets` | Grouped fixture coverage | clients/accounts/account_picture.rs::presets. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `AccountPictureTest.NoPresetsPickNothing` | Grouped fixture coverage | clients/accounts/account_picture.rs::presets. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `AccountPictureColor.IsTheSameForOneUserName` | Grouped fixture coverage | clients/accounts/account_picture.rs::presets. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
 
 ### `clients/accounts/tests/accounts_test.cpp`
 
 | Original case | Status | Rust test / evidence |
 |---|---|---|
-| `AccountsTest.ListsAccountsAndReadsTheirValues` | Not verified | Not run as a corresponding Rust regression. |
-| `AccountsTest.ASetValueShowsUntilTheServiceAnswers` | Not verified | Not run as a corresponding Rust regression. |
-| `AccountsTest.ARefusedValueGoesBack` | Not verified | Not run as a corresponding Rust regression. |
-| `AccountsTest.CreatesAndDeletesAccounts` | Not verified | Not run as a corresponding Rust regression. |
-| `AccountsTest.AFailedCreationReportsTheServicesMessage` | Not verified | Not run as a corresponding Rust regression. |
+| `AccountsTest.ListsAccountsAndReadsTheirValues` | Grouped fixture coverage | clients/tests/accounts.rs::accounts_list_reuse_update_and_rollback. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `AccountsTest.ASetValueShowsUntilTheServiceAnswers` | Grouped fixture coverage | clients/tests/accounts.rs::accounts_list_reuse_update_and_rollback. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `AccountsTest.ARefusedValueGoesBack` | Grouped fixture coverage | clients/tests/accounts.rs::accounts_list_reuse_update_and_rollback. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `AccountsTest.CreatesAndDeletesAccounts` | Grouped fixture coverage | clients/tests/accounts.rs::accounts_list_reuse_update_and_rollback. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `AccountsTest.AFailedCreationReportsTheServicesMessage` | Grouped fixture coverage | clients/tests/accounts.rs::accounts_list_reuse_update_and_rollback. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
 
 ### `clients/audio/tests/audio_test.cpp`
 
@@ -192,18 +192,18 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 
 | Original case | Status | Rust test / evidence |
 |---|---|---|
-| `FprintTest.ReadsTheReaderAndTheStoredFingers` | Not verified | Not run as a corresponding Rust regression. |
-| `FprintTest.NoReaderMeansNotAvailable` | Not verified | Not run as a corresponding Rust regression. |
-| `FprintTest.NoReaderWithoutTheService` | Not verified | Not run as a corresponding Rust regression. |
-| `FprintTest.NoStoredFingersIsNotAnError` | Not verified | Not run as a corresponding Rust regression. |
-| `FprintTest.DeletingClaimsTheReaderAndGivesItBack` | Not verified | Not run as a corresponding Rust regression. |
-| `FprintTest.DeletingWhileTheReaderIsBusyFails` | Not verified | Not run as a corresponding Rust regression. |
-| `FprintTest.EnrollmentFollowsTheScans` | Not verified | Not run as a corresponding Rust regression. |
-| `FprintTest.EnrollmentRefusedByPolkitGivesTheReaderBack` | Not verified | Not run as a corresponding Rust regression. |
-| `FprintTest.EnrollmentOnABusyReaderFails` | Not verified | Not run as a corresponding Rust regression. |
-| `FprintTest.EnrollmentReportsWhyItFailed` | Not verified | Not run as a corresponding Rust regression. |
-| `FprintTest.CancellingStopsTheEnrollmentAndGivesTheReaderBack` | Not verified | Not run as a corresponding Rust regression. |
-| `FprintTest.DroppingAnEnrollmentGivesTheReaderBack` | Not verified | Not run as a corresponding Rust regression. |
+| `FprintTest.ReadsTheReaderAndTheStoredFingers` | Grouped fixture coverage | clients/tests/fprint.rs::reader_list_remove_errors_and_empty. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `FprintTest.NoReaderMeansNotAvailable` | Grouped fixture coverage | clients/tests/fprint.rs::no_device_or_service. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `FprintTest.NoReaderWithoutTheService` | Grouped fixture coverage | clients/tests/fprint.rs::no_device_or_service. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `FprintTest.NoStoredFingersIsNotAnError` | Grouped fixture coverage | clients/tests/fprint.rs::reader_list_remove_errors_and_empty. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `FprintTest.DeletingClaimsTheReaderAndGivesItBack` | Grouped fixture coverage | clients/tests/fprint.rs::reader_list_remove_errors_and_empty. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `FprintTest.DeletingWhileTheReaderIsBusyFails` | Grouped fixture coverage | clients/tests/fprint.rs::reader_list_remove_errors_and_empty. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `FprintTest.EnrollmentFollowsTheScans` | Grouped fixture coverage | clients/tests/fprint.rs::enrollment_progress_and_release. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `FprintTest.EnrollmentRefusedByPolkitGivesTheReaderBack` | Grouped fixture coverage | clients/tests/fprint.rs::enrollment_errors_cancel_drop. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `FprintTest.EnrollmentOnABusyReaderFails` | Grouped fixture coverage | clients/tests/fprint.rs::enrollment_errors_cancel_drop. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `FprintTest.EnrollmentReportsWhyItFailed` | Grouped fixture coverage | clients/tests/fprint.rs::enrollment_errors_cancel_drop. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `FprintTest.CancellingStopsTheEnrollmentAndGivesTheReaderBack` | Grouped fixture coverage | clients/tests/fprint.rs::enrollment_errors_cancel_drop. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `FprintTest.DroppingAnEnrollmentGivesTheReaderBack` | Grouped fixture coverage | clients/tests/fprint.rs::enrollment_errors_cancel_drop. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
 
 ### `clients/networkmanager/tests/client_test.cpp`
 
@@ -303,25 +303,25 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 
 | Original case | Status | Rust test / evidence |
 |---|---|---|
-| `UpdatesTest.LoadsWithoutFetchingTheLists` | Not verified | Not run as a corresponding Rust regression. |
-| `UpdatesTest.ChecksAfterFetchingTheLists` | Not verified | Not run as a corresponding Rust regression. |
-| `UpdatesTest.AFailedRefreshIsAnError` | Not verified | Not run as a corresponding Rust regression. |
-| `UpdatesTest.InstallsDownloadingThenInstalling` | Not verified | Not run as a corresponding Rust regression. |
-| `UpdatesTest.ADismissedPasswordPromptLeavesTheUpdatesAvailable` | Not verified | Not run as a corresponding Rust regression. |
-| `UpdatesTest.AStoppedUpdateIsAvailableAgain` | Not verified | Not run as a corresponding Rust regression. |
-| `UpdatesTest.FollowsAnUpdateAlreadyRunning` | Not verified | Not run as a corresponding Rust regression. |
-| `UpdatesTest.AnUpdateGoneBeforeItIsFollowedIsNoInstall` | Not verified | Not run as a corresponding Rust regression. |
-| `UpdatesTest.AFailedBackgroundCheckChangesNothing` | Not verified | Not run as a corresponding Rust regression. |
-| `UpdatesTest.ACheckTakesOverFromABackgroundOne` | Not verified | Not run as a corresponding Rust regression. |
-| `InstallerTest.InstallsAPackageTheListsKnow` | Not verified | Not run as a corresponding Rust regression. |
-| `InstallerTest.InstallsOnlyThePackageOfThisArchitecture` | Not verified | Not run as a corresponding Rust regression. |
-| `InstallerTest.AnInstalledPackageIsInstalledAtOnce` | Not verified | Not run as a corresponding Rust regression. |
-| `InstallerTest.FetchesTheListsOnceForAnUnknownName` | Not verified | Not run as a corresponding Rust regression. |
-| `InstallerTest.ANameNoSourceHasIsUnavailable` | Not verified | Not run as a corresponding Rust regression. |
-| `InstallerTest.AFailedFetchIsAnError` | Not verified | Not run as a corresponding Rust regression. |
-| `InstallerTest.ADismissedPasswordPromptOrAStopIsIdleAgain` | Not verified | Not run as a corresponding Rust regression. |
-| `InstallerTest.NothingStopsItWhileThePasswordIsAskedFor` | Not verified | Not run as a corresponding Rust regression. |
-| `UpdatesTest.AvailabilityFollowsTheDaemon` | Not verified | Not run as a corresponding Rust regression. |
+| `UpdatesTest.LoadsWithoutFetchingTheLists` | Verified on D-Bus peer | clients/tests/packagekit.rs::loads_without_fetching_lists. Original regression on a private paired D-Bus transport; real broker not run. |
+| `UpdatesTest.ChecksAfterFetchingTheLists` | Verified on D-Bus peer | clients/tests/packagekit.rs::checks_after_fetching_lists. Original regression on a private paired D-Bus transport; real broker not run. |
+| `UpdatesTest.AFailedRefreshIsAnError` | Verified on D-Bus peer | clients/tests/packagekit.rs::failed_refresh_is_error. Original regression on a private paired D-Bus transport; real broker not run. |
+| `UpdatesTest.InstallsDownloadingThenInstalling` | Verified on D-Bus peer | clients/tests/packagekit.rs::installs_downloading_then_installing. Original regression on a private paired D-Bus transport; real broker not run. |
+| `UpdatesTest.ADismissedPasswordPromptLeavesTheUpdatesAvailable` | Verified on D-Bus peer | clients/tests/packagekit.rs::dismissed_prompt_preserves_updates. Original regression on a private paired D-Bus transport; real broker not run. |
+| `UpdatesTest.AStoppedUpdateIsAvailableAgain` | Verified on D-Bus peer | clients/tests/packagekit.rs::stopped_update_available_again. Original regression on a private paired D-Bus transport; real broker not run. |
+| `UpdatesTest.FollowsAnUpdateAlreadyRunning` | Verified on D-Bus peer | clients/tests/packagekit.rs::follows_active_update. Original regression on a private paired D-Bus transport; real broker not run. |
+| `UpdatesTest.AnUpdateGoneBeforeItIsFollowedIsNoInstall` | Verified on D-Bus peer | clients/tests/packagekit.rs::vanished_update_not_installed. Original regression on a private paired D-Bus transport; real broker not run. |
+| `UpdatesTest.AFailedBackgroundCheckChangesNothing` | Verified on D-Bus peer | clients/tests/packagekit.rs::failed_background_check_changes_nothing. Original regression on a private paired D-Bus transport; real broker not run. |
+| `UpdatesTest.ACheckTakesOverFromABackgroundOne` | Verified on D-Bus peer | clients/tests/packagekit.rs::check_takes_over_background. Original regression on a private paired D-Bus transport; real broker not run. |
+| `InstallerTest.InstallsAPackageTheListsKnow` | Verified on D-Bus peer | clients/tests/packagekit.rs::installs_known_package. Original regression on a private paired D-Bus transport; real broker not run. |
+| `InstallerTest.InstallsOnlyThePackageOfThisArchitecture` | Verified on D-Bus peer | clients/tests/packagekit.rs::native_arch_only. Original regression on a private paired D-Bus transport; real broker not run. |
+| `InstallerTest.AnInstalledPackageIsInstalledAtOnce` | Verified on D-Bus peer | clients/tests/packagekit.rs::already_installed. Original regression on a private paired D-Bus transport; real broker not run. |
+| `InstallerTest.FetchesTheListsOnceForAnUnknownName` | Verified on D-Bus peer | clients/tests/packagekit.rs::fetches_once_for_unknown_name. Original regression on a private paired D-Bus transport; real broker not run. |
+| `InstallerTest.ANameNoSourceHasIsUnavailable` | Verified on D-Bus peer | clients/tests/packagekit.rs::unavailable_then_retried. Original regression on a private paired D-Bus transport; real broker not run. |
+| `InstallerTest.AFailedFetchIsAnError` | Verified on D-Bus peer | clients/tests/packagekit.rs::failed_package_fetch_is_error. Original regression on a private paired D-Bus transport; real broker not run. |
+| `InstallerTest.ADismissedPasswordPromptOrAStopIsIdleAgain` | Verified on D-Bus peer | clients/tests/packagekit.rs::dismissed_or_stopped_install_returns_idle. Original regression on a private paired D-Bus transport; real broker not run. |
+| `InstallerTest.NothingStopsItWhileThePasswordIsAskedFor` | Verified on D-Bus peer | clients/tests/packagekit.rs::cannot_cancel_password_prompt. Original regression on a private paired D-Bus transport; real broker not run. |
+| `UpdatesTest.AvailabilityFollowsTheDaemon` | Verified on D-Bus peer | clients/tests/packagekit.rs::availability_follows_daemon. Original regression on a private paired D-Bus transport; real broker not run. |
 
 ### `clients/powerprofiles/tests/power_profiles_test.cpp`
 
@@ -343,16 +343,16 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 
 | Original case | Status | Rust test / evidence |
 |---|---|---|
-| `UPowerTest.ReadyWithoutABattery` | Not verified | Not run as a corresponding Rust regression. |
-| `UPowerTest.BatteryStatusReadsAndFollowsTheService` | Not verified | Not run as a corresponding Rust regression. |
-| `UPowerTest.ThePowerSourceFollowsUPower` | Not verified | Not run as a corresponding Rust regression. |
-| `UPowerTest.WithoutASessionBusTheDisplayDeviceIsRead` | Not verified | Not run as a corresponding Rust regression. |
-| `UPowerTest.WithoutASessionBusOrABatteryNothingIsAvailable` | Not verified | Not run as a corresponding Rust regression. |
-| `UPowerTest.SharedStatusIsOneWhileHeld` | Not verified | Not run as a corresponding Rust regression. |
-| `UPowerTest.DeviceReadsItsChargeLimit` | Not verified | Not run as a corresponding Rust regression. |
-| `UPowerTest.EnablingTheChargeLimitMayAskAndAnnouncesIt` | Not verified | Not run as a corresponding Rust regression. |
-| `UPowerTest.HistoryComesBackAsSamples` | Not verified | Not run as a corresponding Rust regression. |
-| `UPowerTest.HistoryOfAMissingDeviceIsEmpty` | Not verified | Not run as a corresponding Rust regression. |
+| `UPowerTest.ReadyWithoutABattery` | Grouped fixture coverage | clients/tests/upower.rs::login_and_absent_and_shared. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `UPowerTest.BatteryStatusReadsAndFollowsTheService` | Grouped fixture coverage | clients/tests/upower.rs::powered_session_follows_services. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `UPowerTest.ThePowerSourceFollowsUPower` | Grouped fixture coverage | clients/tests/upower.rs::powered_session_follows_services. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `UPowerTest.WithoutASessionBusTheDisplayDeviceIsRead` | Grouped fixture coverage | clients/tests/upower.rs::login_and_absent_and_shared. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `UPowerTest.WithoutASessionBusOrABatteryNothingIsAvailable` | Grouped fixture coverage | clients/tests/upower.rs::login_and_absent_and_shared. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `UPowerTest.SharedStatusIsOneWhileHeld` | Grouped fixture coverage | clients/tests/upower.rs::login_and_absent_and_shared. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `UPowerTest.DeviceReadsItsChargeLimit` | Grouped fixture coverage | clients/tests/upower.rs::device_threshold_and_history. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `UPowerTest.EnablingTheChargeLimitMayAskAndAnnouncesIt` | Grouped fixture coverage | clients/tests/upower.rs::device_threshold_and_history. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `UPowerTest.HistoryComesBackAsSamples` | Grouped fixture coverage | clients/tests/upower.rs::device_threshold_and_history. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
+| `UPowerTest.HistoryOfAMissingDeviceIsEmpty` | Grouped fixture coverage | clients/tests/upower.rs::device_threshold_and_history. Scenario exercised inside a grouped Rust regression; not an assertion-for-assertion port. |
 
 ### `files/tests/copy_conflict_test.cpp`
 

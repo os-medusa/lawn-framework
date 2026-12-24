@@ -17,3 +17,7 @@ The original test inventory is generated from the pinned upstream Git tree. Each
 * A paired D-Bus fixture exercises wire encoding, property calls and subscriptions but cannot itself establish correct behavior for bus-name routing, bus activation, service disappearance or replacement. The inventory must distinguish it from an actual private broker.
 * A private test broker uses a fresh temporary socket and no service activation directories. Test clients receive its explicit address. Tests must never fall back to the user's system/session bus.
 * Tests that require a graphical session, live hardware or other host capabilities must be marked unverified if not exercised. No live hardware test or install is implied by a green cloud build.
+
+## Independent review regressions
+
+The TimeDate tests verify a failed setter logs even without a callback and that an absent bus cannot retain the caller. In the PowerProfiles test a separate property marker establishes that the daemon echo has been delivered before asserting exactly one change. Two additional PackageKit fixtures replace the owner between path creation and attachment, and remove the owner after an accepted operation. Completion must occur exactly once and a replacement process must not receive operations for an old path. None of these fixtures connects to actual hardware or system daemons.

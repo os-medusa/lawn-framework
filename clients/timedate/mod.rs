@@ -6,11 +6,13 @@ use lawn_toolkit::base::{
     dbus::{Connection, Match, PendingCall, Proxy, Reply},
     dbus_types::VariantMap,
     event_loop::EventLoop,
+    logging::{LogCategory, LogLevel},
     signal::Signal,
 };
 use std::{
     cell::{Cell, RefCell},
     rc::Rc,
+    sync::{Arc, OnceLock},
     time::Duration,
 };
 
@@ -18,6 +20,14 @@ pub const SERVICE: &str = "org.freedesktop.timedate1";
 pub const PATH: &str = "/org/freedesktop/timedate1";
 pub const INTERFACE: &str = SERVICE;
 type Completion = Box<dyn FnOnce(String)>;
+fn report(what: &str, error: &str) {
+    static LOG: OnceLock<Arc<LogCategory>> = OnceLock::new();
+    LOG.get_or_init(|| LogCategory::new("lawn.framework.timedate", LogLevel::Warning))
+        .log(LogLevel::Warning, |line| {
+            line.append(format_args!("{what}: {error}"));
+        });
+}
+
 #[derive(Default)]
 struct Request {
     call: PendingCall,
@@ -95,6 +105,11 @@ impl TimeDate {
         value(&self.values.borrow(), "LocalRTC").unwrap_or(false)
     }
     pub fn set_ntp(&self, enabled: bool, done: Option<Box<dyn FnOnce(String)>>) {
+        // Toolkit's null proxy performs no asynchronous call. As in the
+        // original, do not invoke the completion or retain it indefinitely.
+        if !self.service.is_valid() {
+            return;
+        }
         let to = self.dispatch.address();
         let serial = self.ntp_call.borrow_mut().next(done);
         self.ntp_call.borrow_mut().call =
@@ -108,6 +123,9 @@ impl TimeDate {
                             }
                             req.done.take()
                         };
+                        if let Err(e) = &r {
+                            report("Failed to change automatic time sync", &e.message);
+                        }
                         if let Some(cb) = cb {
                             cb(r.err().map(|e| e.message).unwrap_or_default())
                         }
@@ -115,7 +133,7 @@ impl TimeDate {
                 });
     }
     pub fn set_timezone(&self, timezone: &str, done: Option<Box<dyn FnOnce(String)>>) {
-        if timezone.is_empty() {
+        if timezone.is_empty() || !self.service.is_valid() {
             return;
         }
         let to = self.dispatch.address();
@@ -133,7 +151,9 @@ impl TimeDate {
                         }
                         req.done.take()
                     };
-                    if r.is_ok() && m.timezone() != timezone {
+                    if let Err(e) = &r {
+                        report("Failed to set timezone", &e.message);
+                    } else if m.timezone() != timezone {
                         m.values
                             .borrow_mut()
                             .insert("Timezone".into(), string_variant(&timezone));

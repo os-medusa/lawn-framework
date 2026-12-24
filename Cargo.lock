@@ -935,10 +935,16 @@ dependencies = [
 name = "lawn-clients"
 version = "0.1.0"
 dependencies = [
+ "async-channel",
  "async-io",
+ "futures-lite",
+ "lawn-framework-common",
  "lawn-toolkit",
+ "libc",
+ "serde",
  "tempfile",
  "zbus",
+ "zvariant",
 ]
 
 [[package]]

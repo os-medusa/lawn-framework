@@ -10,6 +10,13 @@ description = "System service clients for the Lawn desktop"
 path = "lib.rs"
 
 [dependencies]
+lawn-framework-common = { path = "../common" }
+futures-lite = "2"
+async-channel = "2"
+zvariant = "5"
+libc = "0.2"
+zbus = { version = "5", default-features = false, features = ["async-io"] }
+serde = { version = "1", features = ["derive"] }
 lawn-toolkit = { workspace = true, features = ["dbus"] }
 async-io = "2"
 

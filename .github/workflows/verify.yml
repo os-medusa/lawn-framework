@@ -12,6 +12,21 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Checkout upstream evidence for the inventory
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: cutefishos/cutefish-framework
+          ref: 9c61873bfd63350b4d37955f367f7a102866e289
+          path: .ci-deps/upstream
+          persist-credentials: false
+      - name: Audit inventory, original license and translations
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends gettext
+          python3 scripts/port-inventory.py .ci-deps/upstream --check
+          cmp LICENSE .ci-deps/upstream/LICENSE
+          diff -qr po .ci-deps/upstream/po
+          scripts/compile-catalogs.sh "$RUNNER_TEMP/locale"
       - name: Check access to the private toolkit dependency
         env:
           HAS_TOOLKIT_TOKEN: ${{ secrets.LAWN_TOOLKIT_READ_TOKEN != '' }}
@@ -34,17 +49,15 @@ jobs:
           git config --global url."file://$GITHUB_WORKSPACE/.ci-deps/lawn-toolkit".insteadOf https://github.com/os-medusa/lawn-toolkit
       - name: Dependencies
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends dbus-daemon gettext pkg-config
-          rustup update stable --no-self-update
+          sudo apt-get install -y --no-install-recommends dbus-daemon pkg-config
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
       - name: Run locked, headless Rust tests
         env:
           CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
         run: |
           set -eu
-          cargo +stable test --workspace --locked
-          cargo +stable tree --workspace --locked -e features > "$RUNNER_TEMP/features.txt"
+          cargo +1.100.1 test --workspace --locked
+          cargo +1.100.1 tree --workspace --locked -e features > "$RUNNER_TEMP/features.txt"
           if grep -E 'gpui-fast( | v[0-9])' "$RUNNER_TEMP/features.txt"; then
             echo "::error::Headless workspace unexpectedly enables GPUI Fast"; exit 1
           fi
-          scripts/compile-catalogs.sh "$RUNNER_TEMP/locale"

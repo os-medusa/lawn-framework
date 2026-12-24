@@ -10,3 +10,4 @@ repository = "https://github.com/os-medusa/lawn-framework"
 
 [workspace.dependencies]
 lawn-toolkit = { git = "https://github.com/os-medusa/lawn-toolkit", rev = "05facb22b33c24c1bb4f5f166d25b420b448a989", default-features = false }
+lawn-framework-common = { path = "common" }

@@ -19,18 +19,18 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 | `clients/accounts/accounts_manager` | accounts_manager.cpp, accounts_manager.h | Peer-tested client surface | clients/accounts/accounts_manager.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
 | `clients/accounts/user_account` | user_account.cpp, user_account.h | Peer-tested client surface | clients/accounts/user_account.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
 | `clients/appearance/appearance` | appearance.cpp, appearance.h | Peer-tested client surface | clients/appearance/mod.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
-| `clients/audio/audio_model` | audio_model.cpp, audio_model.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/audio/audio_object` | audio_object.cpp, audio_object.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/audio/backend` | backend.cpp, backend.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/audio/volume_monitor` | volume_monitor.cpp, volume_monitor.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/bluez/bluetooth_object` | bluetooth_object.cpp, bluetooth_object.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/bluez/devices_model` | devices_model.cpp, devices_model.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/bluez/manager` | manager.cpp, manager.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/display/display_client` | display_client.cpp, display_client.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/display/display_types` | display_types.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/display/night_light` | night_light.cpp, night_light.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/display/output_model` | output_model.cpp, output_model.h | Not verified | No verified Rust equivalent recorded. |
-| `clients/display/screen` | screen.cpp, screen.h | Not verified | No verified Rust equivalent recorded. |
+| `clients/audio/audio_model` | audio_model.cpp, audio_model.h | Model/notification fixtures tested | clients/audio/model.rs; see clients/audio/README.md for explicit hardware/policy gaps. |
+| `clients/audio/audio_object` | audio_object.cpp, audio_object.h | Typed SPA and model fixtures tested | clients/audio/mod.rs; see clients/audio/README.md for explicit hardware/policy gaps. |
+| `clients/audio/backend` | backend.cpp, backend.h | Native feature compiled; private daemon runtime blocked on cloud | clients/audio/native.rs; see clients/audio/README.md for explicit hardware/policy gaps. |
+| `clients/audio/volume_monitor` | volume_monitor.cpp, volume_monitor.h | Native stream compiled; only envelope fixture tested | clients/audio/monitor.rs; see clients/audio/README.md for explicit hardware/policy gaps. |
+| `clients/bluez/bluetooth_object` | bluetooth_object.cpp, bluetooth_object.h | Peer-tested surface | clients/bluez/object.rs and clients/bluez/mod.rs. Object and owner lifetime, signal delivery, stable model snapshots. See clients/bluez/PORTING.md; real broker, hardware and notifications not verified. |
+| `clients/bluez/devices_model` | devices_model.cpp, devices_model.h | Peer-tested surface | clients/bluez/object.rs and clients/bluez/mod.rs. Object and owner lifetime, signal delivery, stable model snapshots. See clients/bluez/PORTING.md; real broker, hardware and notifications not verified. |
+| `clients/bluez/manager` | manager.cpp, manager.h | Peer-tested surface | clients/bluez/mod.rs and clients/bluez/mod.rs. Object and owner lifetime, signal delivery, stable model snapshots. See clients/bluez/PORTING.md; real broker, hardware and notifications not verified. |
+| `clients/display/display_client` | display_client.cpp, display_client.h | Private D-Bus protocol tested | clients/display/mod.rs; see clients/display/README.md. |
+| `clients/display/display_types` | display_types.h | Exact wire signatures and C++ tuple decoding tested | clients/display/types.rs; see clients/display/README.md. |
+| `clients/display/night_light` | night_light.cpp, night_light.h | Implemented; settings daemon not live-tested | clients/display/mod.rs; see clients/display/README.md. |
+| `clients/display/output_model` | output_model.cpp, output_model.h | 11 upstream draft/model scenarios tested | clients/display/output.rs; see clients/display/README.md. |
+| `clients/display/screen` | screen.cpp, screen.h | Implemented; controller integration partial | clients/display/screen.rs; see clients/display/README.md. |
 | `clients/fprint/device_session` | device_session.cpp, device_session.h | Peer-tested client surface | clients/fprint/mod.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
 | `clients/fprint/fingerprint_enrollment` | fingerprint_enrollment.cpp, fingerprint_enrollment.h | Peer-tested client surface | clients/fprint/enrollment.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
 | `clients/fprint/fingerprint_finger` | fingerprint_finger.cpp, fingerprint_finger.h | Peer-tested client surface | clients/fprint/mod.rs. See clients/PORTING.md for grouping, ownership and C++/Rust API differences; native services, brokers and hardware are not implied. |
@@ -119,74 +119,74 @@ This is a Rust port, not a binary-compatible C++ library. A green build is not a
 
 | Original case | Status | Rust test / evidence |
 |---|---|---|
-| `AudioTest.VolumeScale` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.ParseProperties` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.ParseProfilesAndRoutes` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.DiscoveryAndModels` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.VolumeAndMute` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.ExternalChanges` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.DefaultDevices` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.Hotplug` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.HardwareRoutes` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.StreamRouting` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.Monitor` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.Reconnect` | Not verified | Not run as a corresponding Rust regression. |
-| `AudioTest.LastBackendComesAndGoes` | Not verified | Not run as a corresponding Rust regression. |
+| `AudioTest.VolumeScale` | Numerical fixture tested | scale_and_balance: nonlinear conversion, NaN, clamping, relative levels, raising silent channels. See clients/audio/README.md. |
+| `AudioTest.ParseProperties` | SPA/model fixture tested | parse_properties_from_real_spa_pod_bytes, spa_per_channel_precedes_scalar_in_both_orders: tagged SPA Props, exact stereo channel map, scalar precedence, nonfinite values, names and absent card. See clients/audio/README.md. |
+| `AudioTest.ParseProfilesAndRoutes` | SPA/model fixture tested | profile_choice_is_deduplicated_and_availability_preserved and card_routes_are_filtered_and_profile_change_invalidates_active_route: profile selection, direction/device/profile filtering, active route invalidation. See clients/audio/README.md. |
+| `AudioTest.DiscoveryAndModels` | Partial fixture coverage; native scenario not verified | discovery_and_models_filter_by_class_and_sort_initial_rows, filters_internal_and_dummy. Native discovery of a virtual sink is included in the private-daemon fixture. See clients/audio/README.md. |
+| `AudioTest.VolumeAndMute` | Partial fixture coverage; native scenario not verified | scale_and_balance, plus private-daemon setting/reading back volume, mute, stereo channels, relative balance, and rejecting invalid channel requests. No physical or input-device writes were tested. See clients/audio/README.md. |
+| `AudioTest.ExternalChanges` | Partial fixture coverage; native scenario not verified | Toolkit model data notification unit fixture; private daemon uses a second independent client to change volume/mute and waits for the first to observe them. See clients/audio/README.md. |
+| `AudioTest.DefaultDevices` | Partial fixture coverage; native scenario not verified | Model and registry tests follow actual default node names and removal. Native metadata writes select configured sink/source; WirePlumber policy promotion into the current default is not daemon-tested here. See clients/audio/README.md. |
+| `AudioTest.Hotplug` | Partial fixture coverage; native scenario not verified | hotplug_defaults_external_data_and_reused_id_notify verifies row lifecycle, order, serial reuse, changes. Private-daemon fixture creates and drops an ephemeral adapter; replacement default chosen by a policy manager is not exercised. See clients/audio/README.md. |
+| `AudioTest.HardwareRoutes` | Partial fixture coverage; native scenario not verified | Native Device listeners/writes and saved route/profile PODs implemented; synthetic card/route fixtures exercise selection/invalidation, no actual or exported mock hardware-card transaction run. See clients/audio/README.md. |
+| `AudioTest.StreamRouting` | Partial fixture coverage; native scenario not verified | defaults_and_streams_are_directional checks matching playback/sink and link removal. Native set-target metadata and bulk switching implemented; actual WirePlumber relink, stream mute/level, and capture routing not validated end to end. See clients/audio/README.md. |
+| `AudioTest.Monitor` | Partial fixture coverage; native scenario not verified | peak_meter_decay_and_invalid_numbers runs supplied numerical samples. Native target-serial stream, sink/mic policy, bounds-checked Float32 reads implemented. No live capture, playback or generated test tone used. See clients/audio/README.md. |
+| `AudioTest.Reconnect` | Native daemon scenario not verified | Session clears its backend/snapshot on disconnection and spaces retries one second apart. An actual stop/restart with a live monitor has not been run in the socket-restricted environment. See clients/audio/README.md. |
+| `AudioTest.LastBackendComesAndGoes` | Partial fixture coverage; native scenario not verified | last_shared_session_releases_and_comes_back_without_connecting verifies weak reuse and drop over five cycles. Private daemon also opens, enumerates and drops a fresh native backend five times; no leak measurement. See clients/audio/README.md. |
 
 ### `clients/bluez/tests/manager_test.cpp`
 
 | Original case | Status | Rust test / evidence |
 |---|---|---|
-| `ManagerTest.AvailabilityDoesNotDependOnPower` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.PropertiesAndHotplug` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.RemovedChildObjectIsDropped` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.ModelKeepsOrder` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.ModelFilters` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.DiscoveryOwnership` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.PairTrustConnectForget` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.DeviceInformation` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.PairThroughDefaultAgent` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.DisplayedCodeClosesWhenPaired` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.FailedPairDoesNotTrust` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.ConnectFailureIsExplained` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.DismissedPairingIsQuiet` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.ConfirmationAndValidation` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.CancellationAndConcurrentRequests` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.RestartAndPendingOperation` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.ClosingPageCancelsPendingPair` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.RejectForeignAgentCaller` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.SnapshotPreservesConcurrentEvents` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.InvalidatedPropertiesDoNotOverwriteNewSignals` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.RefreshOfRemovedObjectIsNotAnError` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.FailedDiscoveryCanBeRetried` | Not verified | Not run as a corresponding Rust regression. |
-| `ManagerTest.MultipleAdapters` | Not verified | Not run as a corresponding Rust regression. |
+| `ManagerTest.AvailabilityDoesNotDependOnPower` | Grouped peer scenario | clients/bluez/tests.rs::availability_power_restart; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.PropertiesAndHotplug` | Grouped peer scenario | clients/bluez/tests.rs::properties_and_hotplug; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.RemovedChildObjectIsDropped` | Grouped peer scenario | clients/bluez/tests.rs::device_information_and_removed_child; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.ModelKeepsOrder` | Grouped peer scenario | clients/bluez/tests.rs::model_filters_order_multiple_adapters; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.ModelFilters` | Grouped peer scenario | clients/bluez/tests.rs::model_filters_order_multiple_adapters; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.DiscoveryOwnership` | Grouped peer scenario | clients/bluez/tests.rs::discovery_ownership_retry; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.PairTrustConnectForget` | Grouped peer scenario | clients/bluez/tests.rs::pair_default_trust_connect_forget; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.DeviceInformation` | Grouped peer scenario | clients/bluez/tests.rs::device_information_and_removed_child; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.PairThroughDefaultAgent` | Grouped peer scenario | clients/bluez/tests.rs::pair_default_trust_connect_forget; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.DisplayedCodeClosesWhenPaired` | Grouped peer scenario | clients/bluez/tests.rs::prompt_confirmation_validation_concurrent_cancel; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.FailedPairDoesNotTrust` | Grouped peer scenario | clients/bluez/tests.rs::failed_pair_does_not_trust; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.ConnectFailureIsExplained` | Grouped peer scenario | clients/bluez/tests.rs::connect_failure_explained; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.DismissedPairingIsQuiet` | Grouped peer scenario | clients/bluez/tests.rs::dismissed_pairing_is_quiet; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.ConfirmationAndValidation` | Grouped peer scenario | clients/bluez/tests.rs::prompt_confirmation_validation_concurrent_cancel, pincode_validation_and_rejected_authorization; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.CancellationAndConcurrentRequests` | Grouped peer scenario | clients/bluez/tests.rs::prompt_confirmation_validation_concurrent_cancel, pincode_validation_and_rejected_authorization; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.RestartAndPendingOperation` | Grouped peer scenario | clients/bluez/tests.rs::restart_ignores_old_pair_completion; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.ClosingPageCancelsPendingPair` | Grouped peer scenario | clients/bluez/tests.rs::closing_page_cancels_pending_pair; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.RejectForeignAgentCaller` | Grouped peer scenario | clients/bluez/tests.rs::agent_rejects_foreign_sender; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.SnapshotPreservesConcurrentEvents` | Grouped peer scenario | clients/bluez/tests.rs::snapshot_preserves_concurrent_events; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.InvalidatedPropertiesDoNotOverwriteNewSignals` | Grouped peer scenario | clients/bluez/tests.rs::invalidated_properties_do_not_overwrite_new_signals; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.RefreshOfRemovedObjectIsNotAnError` | Grouped peer scenario | clients/bluez/tests.rs::removed_object_refresh_is_quiet; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.FailedDiscoveryCanBeRetried` | Grouped peer scenario | clients/bluez/tests.rs::discovery_ownership_retry; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
+| `ManagerTest.MultipleAdapters` | Grouped peer scenario | clients/bluez/tests.rs::model_filters_order_multiple_adapters; protocol fixture with fake BlueZ, no real controller or adapter. See clients/bluez/PORTING.md. |
 
 ### `clients/display/tests/display_client_test.cpp`
 
 | Original case | Status | Rust test / evidence |
 |---|---|---|
-| `DisplayClientTest.RequestsNeedTheService` | Not verified | Not run as a corresponding Rust regression. |
-| `DisplayClientTest.SendsTheNightLight` | Not verified | Not run as a corresponding Rust regression. |
-| `DisplayClientTest.CompletesWhenTheOperationFinishesAfterTheReply` | Not verified | Not run as a corresponding Rust regression. |
-| `DisplayClientTest.CompletesWhenARejectionArrivesBeforeTheReply` | Not verified | Not run as a corresponding Rust regression. |
-| `DisplayClientTest.EachRequestGetsItsOwnResult` | Not verified | Not run as a corresponding Rust regression. |
-| `DisplayClientTest.LosingTheServiceFailsWhatIsPending` | Not verified | Not run as a corresponding Rust regression. |
+| `DisplayClientTest.RequestsNeedTheService` | Peer fixture tested | clients/display/tests.rs::private_bus_missing_service_never_returns_success; see clients/display/README.md for API-level differences. |
+| `DisplayClientTest.SendsTheNightLight` | Peer fixture tested | clients/display/tests.rs::sends_the_night_light (exact NoReplyExpected flag); see clients/display/README.md for API-level differences. |
+| `DisplayClientTest.CompletesWhenTheOperationFinishesAfterTheReply` | Peer fixture tested | clients/display/tests.rs::later_verdict_is_not_the_acceptance_reply; see clients/display/README.md for API-level differences. |
+| `DisplayClientTest.CompletesWhenARejectionArrivesBeforeTheReply` | Peer fixture tested | clients/display/tests.rs::private_bus_early_operation_and_unrelated_result; see clients/display/README.md for API-level differences. |
+| `DisplayClientTest.EachRequestGetsItsOwnResult` | Peer fixture tested | clients/display/tests.rs::each_concurrent_request_gets_its_own_result; see clients/display/README.md for API-level differences. |
+| `DisplayClientTest.LosingTheServiceFailsWhatIsPending` | Peer fixture tested | clients/display/tests.rs::losing_service_fails_pending_request; see clients/display/README.md for API-level differences. |
 
 ### `clients/display/tests/output_model_test.cpp`
 
 | Original case | Status | Rust test / evidence |
 |---|---|---|
-| `OutputModelTest.StateRefreshKeepsRowsAndLayout` | Not verified | Not run as a corresponding Rust regression. |
-| `OutputModelTest.OnlyModeChangesNeedConfirmation` | Not verified | Not run as a corresponding Rust regression. |
-| `OutputModelTest.MirroringThePrimaryHandsItToTheSource` | Not verified | Not run as a corresponding Rust regression. |
-| `OutputModelTest.MirroringThePrimaryNeedsAnExtendedSource` | Not verified | Not run as a corresponding Rust regression. |
-| `OutputModelTest.SwitchingOffAMirrorSourceKeepsItsMirrorsOn` | Not verified | Not run as a corresponding Rust regression. |
-| `OutputModelTest.MirroringAMirrorSourceMovesItsMirrors` | Not verified | Not run as a corresponding Rust regression. |
-| `OutputModelTest.SelectedResolutionAndRefreshStayConsistent` | Not verified | Not run as a corresponding Rust regression. |
-| `OutputModelTest.ExternalStateDoesNotBecomeAnEdit` | Not verified | Not run as a corresponding Rust regression. |
-| `OutputModelTest.RecommendationsFollowTheCompositor` | Not verified | Not run as a corresponding Rust regression. |
-| `OutputModelTest.ScreensAreNamedForPeople` | Not verified | Not run as a corresponding Rust regression. |
-| `OutputModelTest.RotationsMapBothWays` | Not verified | Not run as a corresponding Rust regression. |
+| `OutputModelTest.StateRefreshKeepsRowsAndLayout` | Model fixture tested | clients/display/output_tests.rs::state_refresh_keeps_rows_and_layout; see clients/display/README.md for API-level differences. |
+| `OutputModelTest.OnlyModeChangesNeedConfirmation` | Model fixture tested | clients/display/output_tests.rs::only_mode_changes_need_confirmation; see clients/display/README.md for API-level differences. |
+| `OutputModelTest.MirroringThePrimaryHandsItToTheSource` | Model fixture tested | clients/display/output_tests.rs::mirroring_the_primary_hands_it_to_the_source; see clients/display/README.md for API-level differences. |
+| `OutputModelTest.MirroringThePrimaryNeedsAnExtendedSource` | Model fixture tested | clients/display/output_tests.rs::mirroring_primary_needs_an_extended_source; see clients/display/README.md for API-level differences. |
+| `OutputModelTest.SwitchingOffAMirrorSourceKeepsItsMirrorsOn` | Model fixture tested | clients/display/output_tests.rs::switching_off_mirror_source_keeps_mirrors_on; see clients/display/README.md for API-level differences. |
+| `OutputModelTest.MirroringAMirrorSourceMovesItsMirrors` | Model fixture tested | clients/display/output_tests.rs::mirroring_mirror_source_moves_its_mirrors; see clients/display/README.md for API-level differences. |
+| `OutputModelTest.SelectedResolutionAndRefreshStayConsistent` | Model fixture tested | clients/display/output_tests.rs::selected_resolution_and_refresh_stay_consistent; see clients/display/README.md for API-level differences. |
+| `OutputModelTest.ExternalStateDoesNotBecomeAnEdit` | Model fixture tested | clients/display/output_tests.rs::external_state_does_not_become_an_edit; see clients/display/README.md for API-level differences. |
+| `OutputModelTest.RecommendationsFollowTheCompositor` | Model fixture tested | clients/display/output_tests.rs::recommendations_follow_the_compositor; see clients/display/README.md for API-level differences. |
+| `OutputModelTest.ScreensAreNamedForPeople` | Model fixture tested | clients/display/output_tests.rs::screens_are_named_for_people; see clients/display/README.md for API-level differences. |
+| `OutputModelTest.RotationsMapBothWays` | Model fixture tested | clients/display/output_tests.rs::rotations_map_both_ways; see clients/display/README.md for API-level differences. |
 
 ### `clients/fprint/tests/fprint_test.cpp`
 

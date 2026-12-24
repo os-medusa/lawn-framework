@@ -49,7 +49,7 @@ jobs:
           git config --global url."file://$GITHUB_WORKSPACE/.ci-deps/lawn-toolkit".insteadOf https://github.com/os-medusa/lawn-toolkit
       - name: Dependencies
         run: |
-          sudo apt-get install -y --no-install-recommends dbus-daemon pkg-config
+          sudo apt-get install -y --no-install-recommends dbus-daemon pkg-config libclang-dev libpipewire-0.3-dev libspa-0.2-dev pipewire-bin libspa-0.2-modules libpipewire-0.3-modules
           rustup toolchain install 1.100.1 --profile minimal --no-self-update
       - name: Run locked, headless Rust tests
         env:
@@ -61,3 +61,9 @@ jobs:
           if grep -E 'gpui-fast( | v[0-9])' "$RUNNER_TEMP/features.txt"; then
             echo "::error::Headless workspace unexpectedly enables GPUI Fast"; exit 1
           fi
+      - name: Native audio models and private null-sink daemon
+        env:
+          CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+        run: |
+          cargo +1.100.1 test --locked -p lawn-clients --features native-audio
+          RUSTUP_TOOLCHAIN=1.100.1 clients/audio/test-private.sh

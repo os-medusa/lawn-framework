@@ -4,7 +4,7 @@ Rust port of Cutefish Framework for Medusa OS Linux, alongside [Lawn Toolkit](ht
 
 ## Published coverage
 
-This stage includes Accounts, Appearance, fingerprint readers/enrollment, PackageKit, PowerProfiles, TimeDate and UPower, together with the framework gettext domain. The [service matrix](clients/PORTING.md) and [PackageKit crosswalk](clients/packagekit/PORT.md) distinguish a literal regression from several scenarios combined into a single harness. See [all original sources and tests](docs/port-status.md) for remaining work, including NetworkManager, BlueZ, audio, displays, Files and PDF. This snapshot does not claim that the complete first stage is done.
+This checkpoint adds audio, BlueZ and display to the previously published Accounts, Appearance, Fprint, PackageKit, PowerProfiles, TimeDate and UPower. NetworkManager, Files and PDF are not included in this snapshot. The [inventory](docs/port-status.md) distinguishes unverified native-daemon and hardware behavior from headless model tests or injected service tests. For per-client details: [D-Bus service clients](clients/PORTING.md), [PackageKit](clients/packagekit/PORT.md), [audio and PipeWire](clients/audio/README.md), [BlueZ](clients/bluez/PORTING.md), and [display](clients/display/README.md).
 
 ## Build and verify
 
@@ -27,3 +27,5 @@ Ported from [cutefishos/cutefish-framework](https://github.com/cutefishos/cutefi
 See [test isolation and CI setup](docs/testing.md) for the precise test boundaries.
 
 On Linux hosts that forbid Unix listeners, these service tests can run over explicit fake D-Bus peers: `LAWN_TEST_PEER=1 cargo test --workspace --locked`. Run without this flag on a host capable of a fresh private broker. No command here installs packages, changes profiles or user accounts, or adjusts the actual clock.
+
+The display client, display types and output model also retain their source-specific © 2018 The Chromium Authors notices. The [Chromium license](LICENSES/Chromium-BSD-3-Clause.txt) is preserved from the reference Chromium revision 7acd40ddefff49c9d36144999aafdbb674dbd07a.

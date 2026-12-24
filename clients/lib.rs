@@ -3,7 +3,10 @@
 //! Framework-specific service clients. Generic D-Bus/event-loop code belongs in Lawn Toolkit.
 pub mod accounts;
 pub mod appearance;
+pub mod audio;
+pub mod bluez;
 mod delivery;
+pub mod display;
 pub mod fprint;
 pub mod packagekit;
 pub mod powerprofiles;

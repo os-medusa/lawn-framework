@@ -1080,6 +1080,7 @@ dependencies = [
  "lawn-toolkit",
  "libc",
  "pipewire",
+ "rspolib",
  "serde",
  "serde_json",
  "tempfile",

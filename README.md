@@ -4,7 +4,7 @@ Rust port of Cutefish Framework for Medusa OS Linux, alongside [Lawn Toolkit](ht
 
 ## Published coverage
 
-This checkpoint adds audio, BlueZ and display to the previously published Accounts, Appearance, Fprint, PackageKit, PowerProfiles, TimeDate and UPower. NetworkManager, Files and PDF are not included in this snapshot. The [inventory](docs/port-status.md) distinguishes unverified native-daemon and hardware behavior from headless model tests or injected service tests. For per-client details: [D-Bus service clients](clients/PORTING.md), [PackageKit](clients/packagekit/PORT.md), [audio and PipeWire](clients/audio/README.md), [BlueZ](clients/bluez/PORTING.md), and [display](clients/display/README.md).
+All eleven upstream client groups have Rust implementations. This is **not** a claim of full parity or a C++ ABI replacement. The [original module/test matrix](docs/port-status.md) and [NetworkManager wire-model crosswalk](clients/networkmanager/PORT.md) distinguish verified scenarios, consolidated or model-only tests and open behavior. See also [system-service clients](clients/PORTING.md), [PackageKit transaction ownership](clients/packagekit/PORT.md), [audio/native PipeWire](clients/audio/README.md), [BlueZ](clients/bluez/PORTING.md) and [display](clients/display/README.md). Files and PDF are not part of this checkpoint.
 
 ## Build and verify
 

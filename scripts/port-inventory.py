@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """Regenerate the human-readable matrix against the pinned upstream checkout."""
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import csv
 from pathlib import Path
 import re
@@ -42,6 +42,24 @@ with (ROOT/"docs"/"coverage.tsv").open() as fin:
         k=r["upstream key"]
         if k in records: raise SystemExit("duplicate key: "+k)
         records[k]=(r["status"],r["evidence"])
+
+# Conservative evidence categories, not an assertion of complete daemon/hardware parity.
+grades = {
+    'direct': {'Original stateful wire scenario','Verified on D-Bus peer','Peer fixture tested','Private wire test','Model fixture tested',
+               'Profile/form wire regression','SPA/model fixture tested','Numerical fixture tested','Private wire + model test'},
+    'grouped': {'Grouped source-specific fixture; not assertion-for-assertion','Grouped fixture coverage','Grouped peer scenario','Grouped model fixture'},
+    'partial': {'Broker-only unique-owner replacement not run; peer wire lifecycle tested','Partial fixture coverage; native scenario not verified','Snapshot model fixture','Typed profile fixture',
+                'Explicit boot-time fixture','Peer signals tested; distinct owner private-daemon branch not run here',
+                'Wireless on wire; wired switch partial','Snapshot model and reason fixture'},
+    'blocked': {'Native daemon scenario not verified'},
+    'unported': {'Not verified'},
+}
+def grade(key):
+    if key not in records:return 'unported'
+    status=records[key][0]
+    matches=[k for k,states in grades.items() if status in states]
+    if len(matches)!=1:raise SystemExit('Unclassified test status: '+status+' ('+key+')')
+    return matches[0]
 md = ["# Port status", "",
       f"[Upstream snapshot](https://github.com/cutefishos/cutefish-framework/tree/{UPSTREAM}) · [Lawn Toolkit snapshot](https://github.com/os-medusa/lawn-toolkit/tree/{TOOLKIT})",
       "", "This is a Rust port, not a binary-compatible C++ library. A green build is not a claim of behavioral parity. An upstream test is marked verified only when a corresponding Rust test has actually run, not merely when a similarly named test exists. Not verified includes unfinished local drafts.", "",
@@ -61,11 +79,20 @@ for k,names in sorted(modules.items()):
     status,evidence=cells(k,"No verified Rust equivalent recorded.")
     md.append(f"| `{k}` | {', '.join(names)} | {status} | {evidence} |")
 md+=["","## Original tests","",f"{len(tests)} source test files, {sum(map(len,tests.values()))} named cases.", ""]
+md+=["**Evidence classes** (mutually exclusive per original case): **direct** = the corresponding main behavior asserted at its stated boundary (may be paired D-Bus, not a broker); **grouped** = a larger Rust fixture exercises the scenario, not an assertion-for-assertion port; **partial** = a model, subset, or simulated event instead of the full scenario; **blocked** = no matching full scenario could run because of an identified external constraint; **unported** = no mapped passing test evidence. Counts are original case rows, not Rust functions or claims about hardware.","","| Area | Direct | Grouped | Partial | Blocked | Unported | Total |","|---|---:|---:|---:|---:|---:|---:|"]
+groups=defaultdict(Counter)
+for file,cases in tests.items():
+    for case in cases:
+        g=grade(file+"::"+case);area=file.split("/")[0];groups[area][g]+=1;groups["All"][g]+=1
+for area in ("clients","files","pdf","All"):
+    row=groups[area]
+    md.append("| "+area+" | "+" | ".join(str(row[k]) for k in ("direct","grouped","partial","blocked","unported"))+f" | {sum(row.values())} |")
+md.append("")
 for file,cases in sorted(tests.items()):
-    md += [f"### `{file}`","", "| Original case | Status | Rust test / evidence |","|---|---|---|"]
+    md += [f"### `{file}`","", "| Original case | Class | Status | Rust test / evidence |","|---|---|---|---|"]
     for name in cases:
         status,evidence=cells(file+"::"+name,"Not run as a corresponding Rust regression.")
-        md.append(f"| `{name}` | {status} | {evidence} |")
+        md.append(f"| `{name}` | {grade(file+chr(58)*2+name)} | {status} | {evidence} |")
     md.append("")
 md+=["## Build files, descriptors and test fixtures","", "Upstream inputs retained in the inventory even when Cargo replaces CMake or an isolated fixture replaces a system service.",""]
 for file in sorted(other):

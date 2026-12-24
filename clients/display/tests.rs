@@ -1,10 +1,11 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
+// The original D-Bus signal has eight separate fields; keep its exact signature.
+#![allow(clippy::too_many_arguments)]
 use super::*;
+use crate::test_support as support;
 use lawn_toolkit::base::dbus::SignalEmitter;
 use std::sync::{Arc, Mutex};
-#[path = "../tests/support/mod.rs"]
-mod support;
 use support::peer::ServiceBus as Bus;
 fn bus_client(bus: &Bus) -> DisplayClient {
     DisplayClient::new(bus.connect(), SERVICE)

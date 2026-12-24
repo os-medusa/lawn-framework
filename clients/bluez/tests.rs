@@ -1,13 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
 // SPDX-License-Identifier: BSD-3-Clause
 use super::*;
+use crate::test_support as support;
 use std::sync::{
     Arc, Mutex,
     atomic::{AtomicBool, Ordering},
 };
 use support::{Bus, pump};
-#[path = "../tests/support/mod.rs"]
-mod support;
 const A: &str = "/org/bluez/hci0";
 const D: &str = "/org/bluez/hci0/dev_11_22_33_44_55_66";
 type Trace = Arc<Mutex<Vec<String>>>;
@@ -46,8 +45,9 @@ impl Adapter {
         self.calls.lock().unwrap().push(format!("remove:{p}"))
     }
 }
+type GateSignals = (async_channel::Sender<()>, async_channel::Receiver<()>);
 #[derive(Clone, Default)]
-struct Gate(Arc<Mutex<Option<(async_channel::Sender<()>, async_channel::Receiver<()>)>>>);
+struct Gate(Arc<Mutex<Option<GateSignals>>>);
 impl Gate {
     fn arm(&self) -> (async_channel::Receiver<()>, async_channel::Sender<()>) {
         let (tx, rx) = async_channel::bounded(1);

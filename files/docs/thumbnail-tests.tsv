@@ -6,6 +6,6 @@ ThumbnailersTest.FontsGetAPageWithTheirLetters	fonts_get_a_page_with_their_real_
 ThumbnailersTest.CachedThumbnailsAreReadWithoutGenerating	images_stay_in_process_use_toolkit_cache	partial: fast has_cached_thumbnail mtime/key predicate; checked metadata-only lookup unavailable without Toolkit read-only entry API
 ThumbnailersTest.TruncatedCacheEntryIsNotServed	-	blocked: no public validating non-generating cache read (Toolkit request can regenerate)
 ThumbnailersTest.FailureIsRemembered	no_false_marker_for_failed_external_generator	blocked: external fail/success cannot be stored via Toolkit; no false native failure marker is created
-ThumbnailersTest.HangingThumbnailerIsStopped	hanging_handler_is_stopped_as_a_group	verified: 10s deadline, isolated process group, child no longer running
+ThumbnailersTest.HangingThumbnailerIsStopped	hanging_handler_is_stopped_as_a_group	verified baseline; strict isolated identity check at 10s deadline now accounts for terminal/reaping transition; supplemental early-exit and own-leader fallback checks
 ThumbnailersTest.SkipsMissingPrograms	unsupported_handler_skips_missing_tryexec	verified: TryExec and missing handlers rejected
 ThumbnailersTest.PicksUpNewThumbnailers	picks_up_new_handlers	verified: installs reflected on directory refresh

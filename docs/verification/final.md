@@ -1,4 +1,6 @@
-# Final workspace verification
+# Original port baseline verification
+
+Baseline: commit `9d71b3bf5de7b4640ccc3a94bc4f15a5cbe1e3df`. The subsequent thumbnail process-group fix adds two supplemental Rust checks (early-exit descendants and cancellation fallback); its hosted workflow is separate evidence and does not change the 275 original-case inventory or the historic counts below.
 
 Linux x86_64; Rust 1.100.1; pinned Lawn Toolkit Git source. Default build uses no GPUI Fast. No privileged services, real mounts or real hardware were used. The shared library was a genuine locally built, stripped Release of PDFium chromium/8158; no display environment was provided.
 

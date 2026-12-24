@@ -186,6 +186,85 @@ fn expand(s: &str, input: &Path, output: &Path, size: i32) -> OsString {
     }
     OsString::from_vec(out)
 }
+// Observe the group leader without reaping it. Even a wrapper that exits
+// immediately can have a live child writing into our temporary directory.
+// Keep the leader's PID reserved while signaling its private process group.
+// Child is owned exclusively here: no process-global SIGCHLD auto-reaper or
+// separate waitpid(-1) consumer may reap it. This is a process-group timeout,
+// not a sandbox: a helper deliberately entering another group/session or
+// gaining credentials we cannot signal is outside this contract.
+fn wait_for_generator(mut child: std::process::Child, deadline: Duration) -> bool {
+    let start = Instant::now();
+    let pid = child.id();
+    loop {
+        let mut info = std::mem::MaybeUninit::<libc::siginfo_t>::zeroed();
+        // SAFETY: pid identifies our spawned, unreaped group leader;
+        // waitid writes a siginfo_t and WNOWAIT keeps it waitable.
+        let result = unsafe {
+            libc::waitid(
+                libc::P_PID,
+                pid,
+                info.as_mut_ptr(),
+                libc::WEXITED | libc::WNOHANG | libc::WNOWAIT,
+            )
+        };
+        if result == 0 {
+            // Linux supplies si_pid == 0 for a non-blocking wait with no event.
+            if unsafe { info.assume_init().si_pid() != 0 } {
+                // Leader is already terminal. Stop lingering descendants
+                // before releasing its identity; preserve the leader's status.
+                let cleaned = kill_generator_group(pid);
+                return child.wait().is_ok_and(|s| s.success()) && cleaned;
+            }
+            if start.elapsed() >= deadline {
+                cancel_generator(child);
+                return false;
+            }
+        } else {
+            let error = std::io::Error::last_os_error();
+            if error.kind() != std::io::ErrorKind::Interrupted || start.elapsed() >= deadline {
+                // Only signal if try_wait proves Child is still ours.
+                // If it was reaped, its numeric ID is no longer safe to use.
+                if matches!(child.try_wait(), Ok(None)) {
+                    cancel_generator(child);
+                }
+                return false;
+            }
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+fn kill_generator_group(pid: u32) -> bool {
+    // The sole caller owns the not-yet-reaped leader. Its PID is reserved.
+    let result = unsafe { libc::kill(-(pid as i32), libc::SIGKILL) };
+    result == 0 || std::io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH)
+}
+fn cancel_generator(mut child: std::process::Child) {
+    // Signal the known group and the still-owned leader (also covering a
+    // leader which moved groups). No process-table walk or unrelated PIDs.
+    let _ = kill_generator_group(child.id());
+    let _ = child.kill();
+    // An uninterruptible kernel wait or a denied signal must not turn the
+    // thumbnail's timeout into an unbounded caller-side wait. Ordinarily the
+    // leader is immediately reapable; exceptionally let a dedicated waiter
+    // reap it if/when it exits. No additional signals are sent after reaping.
+    let limit = Instant::now() + Duration::from_millis(250);
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => return,
+            Ok(None) if Instant::now() < limit => {}
+            Err(e) if e.kind() == std::io::ErrorKind::Interrupted && Instant::now() < limit => {}
+            Err(e) if e.raw_os_error() == Some(libc::ECHILD) => return,
+            _ => break,
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    let _ = std::thread::Builder::new()
+        .name("lawn-thumbnail-reaper".into())
+        .spawn(move || {
+            let _ = child.wait();
+        });
+}
 pub(super) fn run(cmd: &[String], input: &Path, size: Size) -> Option<Bitmap<'static>> {
     let prog = resolve(cmd.first()?)?;
     let input = std::path::absolute(input).ok()?;
@@ -194,7 +273,7 @@ pub(super) fn run(cmd: &[String], input: &Path, size: Size) -> Option<Bitmap<'st
         .tempdir()
         .ok()?;
     let output = dir.path().join("thumbnail.png");
-    let mut child = Command::new(prog)
+    let child = Command::new(prog)
         .args(
             cmd[1..]
                 .iter()
@@ -207,26 +286,8 @@ pub(super) fn run(cmd: &[String], input: &Path, size: Size) -> Option<Bitmap<'st
         .stderr(Stdio::null())
         .spawn()
         .ok()?;
-    let start = Instant::now();
-    loop {
-        match child.try_wait() {
-            Ok(Some(st)) => {
-                if !st.success() {
-                    return None;
-                }
-                break;
-            }
-            Ok(None) if start.elapsed() < DEADLINE => std::thread::sleep(Duration::from_millis(10)),
-            _ => {
-                // The wrapper and its descendants share the new process group. The
-                // unreaped child's PID cannot be reused until wait() below.
-                unsafe {
-                    libc::kill(-(child.id() as i32), libc::SIGKILL);
-                }
-                let _ = child.wait();
-                return None;
-            }
-        }
+    if !wait_for_generator(child, DEADLINE) {
+        return None;
     }
     // Validate the opened object, not an earlier pathname lookup. An
     // external generator can replace its output before this read.
@@ -255,4 +316,38 @@ pub(super) fn run(cmd: &[String], input: &Path, size: Size) -> Option<Bitmap<'st
         bmp = bmp.scaled(s.width, s.height, true);
     }
     Some(bmp)
+}
+
+#[cfg(test)]
+mod process_tests {
+    use super::cancel_generator;
+    use std::process::{Command, Stdio};
+
+    #[test]
+    fn cancellation_falls_back_to_its_owned_leader() {
+        // Deliberately do not create a new group. The child's live PID is
+        // reserved and is NOT any process-group ID in this test.
+        let child = Command::new("sleep")
+            .arg("63")
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let pid = child.id() as i32;
+        let pgid = unsafe { libc::getpgid(pid) };
+        assert!(pgid > 0 && pgid != pid);
+        cancel_generator(child);
+        // The synthetic leader is a direct Child, so the normal fallback
+        // must kill AND reap it, not just schedule an asynchronous signal.
+        let mut status = 0;
+        assert_eq!(
+            unsafe { libc::waitpid(pid, &mut status, libc::WNOHANG) },
+            -1
+        );
+        assert_eq!(
+            std::io::Error::last_os_error().raw_os_error(),
+            Some(libc::ECHILD)
+        );
+    }
 }

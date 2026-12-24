@@ -166,16 +166,81 @@ fn picks_up_new_handlers() {
     std::thread::sleep(Duration::from_millis(3000));
     assert!(cache.can_thumbnail("text/markdown"));
 }
+// /proc/PID/stat records state, group and start time. Match the process we
+// actually spawned, not a reused PID or the command-name parentheses.
+#[derive(Debug)]
+struct ProcessIdentity {
+    pid: u32,
+    pgid: u32,
+    start: u64,
+    state: String,
+}
+fn process_identity(stat: &str) -> ProcessIdentity {
+    let pid = stat.split_once(" (").unwrap().0.parse().unwrap();
+    let fields: Vec<_> = stat
+        .rsplit_once(") ")
+        .unwrap()
+        .1
+        .split_whitespace()
+        .collect();
+    ProcessIdentity {
+        pid,
+        state: fields[0].to_owned(),
+        pgid: fields[2].parse().unwrap(),
+        start: fields[19].parse().unwrap(),
+    }
+}
+fn assert_generator_group_stopped(wrapper_stat: &Path, child_stat: &Path) {
+    let wrapper = process_identity(&fs::read_to_string(wrapper_stat).unwrap());
+    let child = process_identity(&fs::read_to_string(child_stat).unwrap());
+    // The test intentionally creates the descendant in our private group.
+    assert_eq!(wrapper.pgid, wrapper.pid);
+    assert_eq!(child.pgid, wrapper.pgid);
+    assert_ne!(wrapper.pid, child.pid);
+    // SIGKILL is delivered to the group before the wrapper is reaped. The
+    // kernel can schedule the grandchild's exit/reparenting a little later.
+    // Require disappearance or a terminal state of that exact identity;
+    // do not mistake a transient /proc entry (or reused PID) for a survivor.
+    let deadline = Instant::now() + Duration::from_secs(2);
+    loop {
+        match fs::read_to_string(format!("/proc/{}/stat", child.pid)) {
+            Ok(s) => {
+                let observed = process_identity(&s);
+                if observed.start != child.start
+                    || matches!(observed.state.as_str(), "Z" | "X" | "x")
+                {
+                    return;
+                }
+                assert!(
+                    Instant::now() < deadline,
+                    "spawned decoder still running after group cleanup: {observed:?}"
+                );
+            }
+            // procfs may report ESRCH instead of ENOENT if the task is
+            // reaped while the stat file is being read.
+            Err(e)
+                if e.kind() == std::io::ErrorKind::NotFound
+                    || e.raw_os_error() == Some(libc::ESRCH) =>
+            {
+                return;
+            }
+            Err(e) => panic!("could not verify decoder exit: {e}"),
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
 #[test]
 fn hanging_handler_is_stopped_as_a_group() {
     let f = Fixture::new();
-    let child = f.path("sleep.pid");
+    let wrapper_stat = f.path("wrapper.stat");
+    let child_stat = f.path("sleep.stat");
     let script = f.path("wrapper");
     fs::write(
         &script,
         format!(
-            "#!/bin/sh\nsleep 63 &\necho $! > '{}'\nwait\n",
-            child.display()
+            "#!/bin/sh\nsleep 63 &\ncat /proc/$$/stat > '{}'\ncat /proc/$!/stat > '{}'\nwait\n",
+            wrapper_stat.display(),
+            child_stat.display()
         ),
     )
     .unwrap();
@@ -186,10 +251,43 @@ fn hanging_handler_is_stopped_as_a_group() {
     let start = Instant::now();
     assert!(f.cache().request_thumbnail(&src, req()).is_none());
     assert!((Duration::from_secs(9)..Duration::from_secs(15)).contains(&start.elapsed()));
-    let pid = fs::read_to_string(&child).unwrap();
-    let status = fs::read_to_string(format!("/proc/{}/stat", pid.trim()));
-    if let Ok(s) = status {
-        assert!(s.contains(") Z "), "decoder is still running");
+    assert_generator_group_stopped(&wrapper_stat, &child_stat);
+}
+#[test]
+fn exited_handler_cannot_leave_its_decoder_running() {
+    for exit in [0, 7] {
+        let f = Fixture::new();
+        let wrapper_stat = f.path("wrapper.stat");
+        let child_stat = f.path("sleep.stat");
+        let script = f.path("wrapper");
+        fs::write(
+            &script,
+            format!(
+                "#!/bin/sh\nsleep 63 &\ncat /proc/$$/stat > '{}'\ncat /proc/$!/stat > '{}'\ncp '{}' \"$1\"\nexit {exit}\n",
+                wrapper_stat.display(),
+                child_stat.display(),
+                f.source.display()
+            ),
+        )
+        .unwrap();
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o700)).unwrap();
+        f.handler(
+            "early-exit",
+            "text/x-csrc",
+            &format!("{} %o", script.display()),
+        );
+        let src = f.path("source.c");
+        fs::write(&src, b"int x;").unwrap();
+        let start = Instant::now();
+        assert_eq!(
+            f.cache().request_thumbnail(&src, req()).is_some(),
+            exit == 0
+        );
+        assert!(
+            start.elapsed() < Duration::from_secs(4),
+            "completed wrapper must not wait for timeout"
+        );
+        assert_generator_group_stopped(&wrapper_stat, &child_stat);
     }
 }
 #[test]

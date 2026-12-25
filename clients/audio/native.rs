@@ -21,6 +21,7 @@ use std::{
     cell::RefCell,
     collections::BTreeMap,
     io::{self, Cursor},
+    os::fd::BorrowedFd,
     rc::Rc,
     time::Duration,
 };
@@ -324,6 +325,26 @@ impl Backend {
             loop_,
         })
     }
+    /// Borrow the native PipeWire loop descriptor for level-triggered readability.
+    ///
+    /// Watch it on the creating thread, then call `dispatch(Duration::ZERO)`
+    /// when readable. Do not read or close the descriptor itself. If the
+    /// host loop duplicates it, remove that watch before replacing this
+    /// backend (or immediately after `Session::dispatch` disconnects).
+    ///
+    /// The descriptor cannot outlive the backend borrow:
+    ///
+    /// ```compile_fail
+    /// use lawn_clients::audio::Backend;
+    /// use std::os::fd::BorrowedFd;
+    ///
+    /// fn stale(backend: Backend) -> BorrowedFd<'static> {
+    ///     backend.readiness_fd()
+    /// }
+    /// ```
+    pub fn readiness_fd(&self) -> BorrowedFd<'_> {
+        self.loop_.loop_().fd()
+    }
     /// Dispatch the registry and parameter updates without holding any user callback or model borrow.
     pub fn dispatch(&self, timeout: Duration) -> io::Result<()> {
         let n = self.loop_.loop_().iterate(timeout);
@@ -590,6 +611,61 @@ impl Backend {
 mod tests {
     use super::*;
     #[test]
+    fn native_loop_readiness_drives_nonblocking_toolkit_dispatch() {
+        use lawn_toolkit::base::event_loop::EventLoop;
+        use std::cell::Cell;
+
+        // Native SPA loop only: no context, daemon connection or hardware.
+        let main = pw::main_loop::MainLoopRc::new(None).unwrap();
+        let invoked = Rc::new(Cell::new(0));
+        let calls = invoked.clone();
+        let event = main.loop_().add_event(move || calls.set(calls.get() + 1));
+        let host = EventLoop::new().unwrap();
+        let iterations = Rc::new(Cell::new(0));
+        let count = iterations.clone();
+        let dispatch = main.clone();
+        let watch = host
+            .watch(main.loop_().fd(), libc::EPOLLIN as u32, move |_, _| {
+                count.set(count.get() + 1);
+                assert!(dispatch.loop_().iterate(Duration::ZERO) >= 0);
+            })
+            .unwrap();
+
+        host.dispatch().unwrap();
+        assert_eq!(iterations.get(), 0);
+        event.signal().into_result().unwrap();
+        host.dispatch().unwrap();
+        assert_eq!(iterations.get(), 1);
+        assert_eq!(invoked.get(), 1);
+        host.dispatch().unwrap();
+        assert_eq!(iterations.get(), 1); // readiness drained, not a busy loop
+
+        host.unwatch(watch);
+        event.signal().into_result().unwrap();
+        host.dispatch().unwrap();
+        assert_eq!(iterations.get(), 1); // no stale host callback
+        assert!(main.loop_().iterate(Duration::ZERO) >= 0);
+        assert_eq!(invoked.get(), 2); // unwatch did not close the loop's fd
+    }
+
+    #[test]
+    fn disconnected_session_exposes_one_shot_retry_deadline() {
+        use std::time::Instant;
+        let before = Instant::now();
+        let mut session = Session::new(Some("lawn-unused-test".into()));
+        assert!(session.backend().is_none());
+        let initial = session.retry_at().unwrap();
+        assert!((before..=Instant::now()).contains(&initial));
+
+        // Prove dispatch before the deadline does not attempt a connection.
+        let future = Instant::now() + Duration::from_secs(60);
+        session.retry_at = future;
+        session.dispatch(Duration::ZERO).unwrap();
+        assert_eq!(session.retry_at(), Some(future));
+        assert!(session.backend().is_none());
+    }
+
+    #[test]
     fn spa_per_channel_precedes_scalar_in_both_orders() {
         let mut obj = AudioObject::from_registry(
             1,
@@ -637,10 +713,40 @@ fn private_daemon_virtual_sink() {
             .file_type()
             .is_socket()
     );
+    // Wait on the public readiness descriptor, not a periodic dispatch.
+    // A bounded wait is only a test watchdog for missing events.
+    fn wait_readable(backend: &Backend, deadline: std::time::Instant) {
+        use std::os::fd::AsRawFd;
+        let fd = backend.readiness_fd();
+        let mut ready = libc::pollfd {
+            fd: fd.as_raw_fd(),
+            events: libc::POLLIN,
+            revents: 0,
+        };
+        loop {
+            let left = deadline.saturating_duration_since(std::time::Instant::now());
+            assert!(!left.is_zero(), "PipeWire readiness timed out");
+            let ms = left.as_millis().clamp(1, i32::MAX as u128) as i32;
+            // SAFETY: poll borrows one valid pollfd and the backend still owns the fd.
+            let n = unsafe { libc::poll(&mut ready, 1, ms) };
+            if n < 0 && io::Error::last_os_error().kind() == io::ErrorKind::Interrupted {
+                continue;
+            }
+            assert!(
+                n > 0 && ready.revents & libc::POLLIN != 0,
+                "PipeWire loop not readable"
+            );
+            break;
+        }
+    }
+    fn dispatch_ready(backend: &Backend, deadline: std::time::Instant) {
+        wait_readable(backend, deadline);
+        backend.dispatch(Duration::ZERO).unwrap();
+    }
     let backend = Backend::connect(Some(name)).unwrap();
     let end = std::time::Instant::now() + Duration::from_secs(5);
     let id = loop {
-        backend.dispatch(Duration::from_millis(10)).unwrap();
+        dispatch_ready(&backend, end);
         let r = backend.snapshot();
         if let Some(o) = r
             .by_kind(Kind::Sink)
@@ -656,7 +762,7 @@ fn private_daemon_virtual_sink() {
     backend.set_volume(id, 0.5).unwrap();
     backend.set_muted(id, true).unwrap();
     loop {
-        backend.dispatch(Duration::from_millis(10)).unwrap();
+        dispatch_ready(&backend, end);
         let r = backend.snapshot();
         let o = r.objects.get(&id).unwrap();
         if o.muted && (o.volume() - 0.5).abs() < 0.001 {
@@ -671,7 +777,7 @@ fn private_daemon_virtual_sink() {
         let deadline = std::time::Instant::now() + Duration::from_secs(5);
         while !pred(&backend.snapshot()) {
             assert!(std::time::Instant::now() < deadline);
-            backend.dispatch(Duration::from_millis(8)).unwrap()
+            dispatch_ready(backend, deadline)
         }
     };
     backend.set_channel_volumes(id, &[0.25, 0.5]).unwrap();
@@ -715,6 +821,39 @@ fn private_daemon_virtual_sink() {
     });
     drop(other);
     drop(backend);
+    // A disconnected Session must expose a new retry deadline, clear its
+    // live model, and provide a fresh descriptor when it reconnects.
+    let mut session = Session::new(Some(name.into()));
+    let model = session.model(Kind::Sink);
+    session.dispatch(Duration::ZERO).unwrap();
+    assert!(session.retry_at().is_none());
+    let wait_session = |session: &mut Session| {
+        let deadline = std::time::Instant::now() + Duration::from_secs(5);
+        while !model.rows().iter().any(|o| o.name() == "lawn.private.null") {
+            // The Session owns the model, so dispatch with Session rather than Backend.
+            wait_readable(session.backend().unwrap(), deadline);
+            session.dispatch(Duration::ZERO).unwrap();
+        }
+    };
+    wait_session(&mut session);
+    // Inject the same error the core listener reports on daemon loss; this
+    // exercises Session's recovery without stopping an external service.
+    *session.backend().unwrap().error.borrow_mut() = Some(io::ErrorKind::ConnectionReset.into());
+    assert_eq!(
+        session.dispatch(Duration::ZERO).unwrap_err().kind(),
+        io::ErrorKind::ConnectionReset
+    );
+    assert!(session.backend().is_none());
+    assert!(model.rows().is_empty());
+    assert!(session.retry_at().unwrap() > std::time::Instant::now());
+    session.dispatch(Duration::ZERO).unwrap();
+    assert!(session.backend().is_none());
+    // Advance the private fixture's retry deadline without waiting a second.
+    session.retry_at = std::time::Instant::now();
+    session.dispatch(Duration::ZERO).unwrap();
+    assert!(session.retry_at().is_none());
+    wait_session(&mut session);
+    drop(session);
     for _ in 0..5 {
         let connection = Backend::connect(Some(name)).unwrap();
         wait(&connection, &|r| {
@@ -764,6 +903,17 @@ impl Session {
     }
     pub fn backend(&self) -> Option<&Backend> {
         self.connection.as_ref()
+    }
+    /// The earliest connection attempt while disconnected, or `None` while connected.
+    ///
+    /// An event-driven caller can arm a one-shot timer for this monotonic
+    /// deadline and call `dispatch(Duration::ZERO)` when due. After dispatch,
+    /// inspect `backend()`: watch the new backend's readiness fd on success,
+    /// or reschedule from this method on failure. A disconnect requires
+    /// removing the old fd watch even if a new backend later has the same
+    /// descriptor number. There is no retry timer while connected.
+    pub fn retry_at(&self) -> Option<std::time::Instant> {
+        self.connection.is_none().then_some(self.retry_at)
     }
     pub fn dispatch(&mut self, timeout: Duration) -> io::Result<()> {
         let now = std::time::Instant::now();

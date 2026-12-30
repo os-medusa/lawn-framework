@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 //! Async NetworkManager calls and read-only snapshots, on Lawn Toolkit's D-Bus connection.
 //! All paths belong to the specific daemon owner that produced them.
 use lawn_toolkit::base::{

@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Files thumbnail routing. Lawn Toolkit remains the sole PNG/MD5 cache owner.
 //! External renderers never seed incorrect native image failure markers.
 mod descriptors;

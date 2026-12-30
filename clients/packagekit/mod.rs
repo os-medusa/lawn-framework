@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! PackageKit transactions and models. Reading a getter never contacts the bus.
 //! Construct on the UI event loop; neither constructing a model nor probing
 //! availability starts a transaction.

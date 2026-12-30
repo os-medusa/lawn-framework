@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Upstream files/tests/files_test.cpp: SniffsTypesByNameAndContents and
 //! TypeDescriptionsAndIcons. Only a temporary directory is written; the installed
 //! shared-mime-info database is read by Lawn Toolkit, not parsed here.

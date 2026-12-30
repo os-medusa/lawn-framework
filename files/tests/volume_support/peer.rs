@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 //! A two-peer zbus transport that needs no listener or filesystem socket.
 //! Opt in for the single-service fixtures only; ownership/restart tests still
 //! use the real private bus. No desktop or system services are contacted.

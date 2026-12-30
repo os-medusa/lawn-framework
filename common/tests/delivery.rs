@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: BSD-3-Clause
 //! Framework's thin worker-to-owner-loop adapter must not resurrect a model or
 //! execute user callbacks on a worker. Linux event dispatch remains Toolkit's.
 use lawn_framework_common::delivery::Registration;

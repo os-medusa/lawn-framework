@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Only human-readable text uses gettext. D-Bus names, field keys and stored enum values never do.
 pub(super) fn tr(key: &str) -> String {
     if key.is_empty() {

@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 use lawn_framework_pdf::{Document, Rect};
 fn run() -> Option<()> {
     let args = std::env::args_os().skip(1).collect::<Vec<_>>();

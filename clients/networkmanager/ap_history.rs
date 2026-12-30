@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Remember scan results removed by age, not by a fresh scan or a radio toggle.
 use super::{ACCESS_POINT, OwnedObjectPath, Snapshot, VariantMap, WIRELESS, get};
 use std::collections::{BTreeMap, HashSet};

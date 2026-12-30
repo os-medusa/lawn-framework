@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! A caller-owned hotspot settings page. Reading a saved password is explicit;
 //! an unrelated daemon owner or profile is never allowed to inherit its cached password.
 use super::*;

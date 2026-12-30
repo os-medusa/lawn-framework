@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 use std::path::{Path, PathBuf};
 pub const PRESET_DIRECTORY: &str = "/usr/share/cutefish/avatars";
 pub fn preset_pictures(dir: &Path) -> Vec<PathBuf> {

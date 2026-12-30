@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Port of the upstream PackageKit scenarios. The bus has no activation
 //! directories or system bridge: every package operation is a mock message.
 mod support;

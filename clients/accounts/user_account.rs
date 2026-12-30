@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 use super::{PREFIX, SERVICE, USER_INTERFACE};
 use crate::delivery::{Registration, string_variant, value};
 use lawn_toolkit::base::{

@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! PDFium font callbacks: Fontconfig chooses the matching face, including
 //! language coverage for CJK. For collections, SFNT table offsets are taken
 //! from the selected face's directory. No enumeration or process is needed.

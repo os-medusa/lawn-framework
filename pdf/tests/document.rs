@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Integration tests require the real pinned 8158 library. Never skip on load failure.
 use lawn_framework_pdf::{Bitmap, Destination, Document, OpenError, PointF, Rect, RectF, SizeF};
 use std::{

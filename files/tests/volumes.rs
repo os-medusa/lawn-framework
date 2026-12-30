@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 #[path = "volume_support/mod.rs"]
 mod support;
 use lawn_files::volume::{Interfaces, Objects, VolumeManager};

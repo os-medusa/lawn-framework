@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 mod support;
 use lawn_clients::{powerprofiles as pp, timedate as td};
 use lawn_toolkit::base::{dbus::zvariant::Str, dbus_types::Variant, event_loop::EventLoop};

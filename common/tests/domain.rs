@@ -1,4 +1,3 @@
-// SPDX-License-Identifier: BSD-3-Clause
 //! The wrapper must not select this library's domain as the default for the
 //! rest of the process. Each integration test binary has its own gettext state.
 use lawn_framework_common::{tr, translation_domain, trc, trn};

@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 //! From common/framework_i18n.h. Bind our own catalog without changing the
 //! application's active domain; gettext and locale state belong to Lawn Toolkit.
 pub mod delivery;

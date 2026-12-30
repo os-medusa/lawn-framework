@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 //! Additional original scenario regressions. All files belong to private
 //! tempfile fixtures; no mounting, device access, or real trash changes.
 use lawn_files::{

@@ -1,5 +1,4 @@
 #!/bin/sh
-# SPDX-License-Identifier: BSD-3-Clause
 # Stage MO files for packaging: no writes to the host locale directory.
 set -eu
 if [ "$#" -ne 1 ] || [ -z "$1" ]; then

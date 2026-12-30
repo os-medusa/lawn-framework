@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Every Agent1 request, including Cancel and Release, must come from the
 //! current unique BlueZ owner. Replies are deferred until the application answers.
 use super::*;

@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 //! UDisks2 block aggregation and serialized asynchronous device operations.
 use lawn_framework_common::{delivery::Registration, tr};
 use lawn_toolkit::base::{

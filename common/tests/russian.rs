@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Uses the genuine framework catalog and an isolated process; the process
 //! locale of the application running Cargo is never modified.
 #![cfg(all(target_os = "linux", target_env = "gnu"))]

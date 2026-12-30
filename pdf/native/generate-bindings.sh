@@ -1,5 +1,4 @@
 #!/bin/sh
-# SPDX-License-Identifier: BSD-3-Clause
 # Run with the checkout of Chromium 8158 / bindgen-cli 0.71.1.
 set -eu
 cd "$(dirname "$0")"

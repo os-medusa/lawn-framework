@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: BSD-3-Clause
 """Regenerate the human-readable matrix against the pinned upstream checkout."""
 import argparse
 from collections import Counter, defaultdict

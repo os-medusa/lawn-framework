@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Linux file operations; paths retain their native Unix bytes.
 #![cfg(target_os = "linux")]
 mod linux;

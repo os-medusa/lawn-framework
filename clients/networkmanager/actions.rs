@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Typed desktop operations. "Shared" is an explicit policy decision, not the default.
 use super::{
     ACTIVE, Client, DEVICE, OwnedObjectPath, Reply, Settings, Snapshot, VariantMap, WIRELESS, get,

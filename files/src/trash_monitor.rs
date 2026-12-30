@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Asynchronously observes all eligible trash directories, including ones
 //! created after startup. Only the named child of a mount/parent is watched.
 use crate::{model::FileWatcher, trash::TrashStore};

@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 use crate::delivery::{Registration, value};
 use lawn_toolkit::base::{
     dbus::{Connection, Proxy, Reply, Slot},

@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 mod support;
 use lawn_clients::accounts::*;
 use lawn_toolkit::base::{dbus_types::OwnedObjectPath, event_loop::EventLoop};

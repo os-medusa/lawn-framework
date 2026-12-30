@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! MIME detection and aliases remain owned by Lawn Toolkit; only the framework's
 //! localized shared-mime-info descriptions are implemented here.
 use lawn_toolkit::base::{locale::Locale, paths};

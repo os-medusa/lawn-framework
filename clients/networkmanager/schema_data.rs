@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 // Declarative per-plugin fields from upstream vpn_schema.cpp (9c61873).
 // Labels are translation keys; callers may localize them for presentation.
 use super::{Field, FieldType};

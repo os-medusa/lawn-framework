@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 // The original D-Bus signal has eight separate fields; keep its exact signature.
 #![allow(clippy::too_many_arguments)]
 use super::*;

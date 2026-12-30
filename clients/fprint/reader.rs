@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 use super::{
     Enrollment, Failure, Finger, MANAGER_INTERFACE, MANAGER_PATH, SERVICE, device, failure,
     finger_from_name, finger_name, release,

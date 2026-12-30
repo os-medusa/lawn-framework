@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Lossless edits to NetworkManager IPv4/IPv6 setting dictionaries.
 use super::{
     Settings, Variant, VariantMap, get,

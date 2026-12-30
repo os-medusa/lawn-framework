@@ -3,7 +3,6 @@
 // found in the LICENSE file.
 // Upstream: chromium/src/ash/display/cros_display_config.cc
 // Revision: 7acd40ddefff49c9d36144999aafdbb674dbd07a
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> (NightLight)
 // SPDX-License-Identifier: BSD-3-Clause
 //! Native DisplayConfig1 client. Awaiting a configuration returns only after its
 //! completion and corresponding state revision, never just the acceptance token.

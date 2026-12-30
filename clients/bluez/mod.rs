@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! BlueZ ObjectManager client. Changes and public signals are delivered on the constructing Lawn loop.
 use crate::delivery::Registration;
 use futures_lite::StreamExt;

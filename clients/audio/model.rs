@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 use super::{AudioObject, Kind, Registry};
 use lawn_toolkit::base::signal::Signal;
 use std::cell::RefCell;

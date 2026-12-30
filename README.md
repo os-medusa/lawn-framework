@@ -31,7 +31,7 @@ A CI checkout token for this repository alone cannot read the private sibling. S
 
 ## License
 
-Ported from [cutefishos/cutefish-framework](https://github.com/cutefishos/cutefish-framework/tree/9c61873bfd63350b4d37955f367f7a102866e289); original copyright 2026 Reion Wong, BSD-3-Clause. See [LICENSE](LICENSE). Lawn is independently maintained. Third-party libraries remain subject to their respective licenses.
+Ported from [cutefishos/cutefish-framework](https://github.com/cutefishos/cutefish-framework/tree/9c61873bfd63350b4d37955f367f7a102866e289); the original upstream copyright and BSD-3-Clause terms remain in [LICENSE](LICENSE). Historical file-level notices are retained in [SOURCE-NOTICES.txt](SOURCE-NOTICES.txt), with their original source paths. Those notices do not attribute the new Rust implementation to the upstream author. Lawn is independently maintained. Third-party libraries remain subject to their respective licenses.
 
 See [test isolation and CI setup](docs/testing.md) for the precise test boundaries.
 

@@ -1,0 +1,149 @@
+Historical source notices — Lawn Framework
+
+These are the exact source notices consolidated from the individually
+identified files in the Lawn Framework Rust port. They record the prior
+source attribution and license notices, including historical notices from
+the upstream Cutefish Framework source, not authorship of the new Rust port.
+They are not a change to any license grant or ownership claim. The original
+BSD-3-Clause license remains in LICENSE, unchanged. Distinct third-party
+notices remain in their original files, LICENSES/, and pdf/native/licenses/.
+
+Source snapshot before consolidation: c1768ac16334df87ec2178bd0c3f8111151603a0
+Line numbers refer to that snapshot. A blank following a notice is only
+a formatting separator, not part of the license.
+
+Original notice (verbatim):
+# SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+# SPDX-License-Identifier: BSD-3-Clause
+Paths (original first line):
+  pdf/native/CMakeLists.txt:1
+
+Original notice (verbatim):
+# SPDX-License-Identifier: BSD-3-Clause
+Paths (original first line):
+  clients/audio/private-pipewire.conf:1
+  clients/audio/test-private.sh:2
+  files/tests/fetch-thumbnail-fonts.sh:2
+  pdf/native/generate-bindings.sh:2
+  pdf/native/generate-fontconfig.sh:2
+  scripts/compile-catalogs.sh:2
+  scripts/port-inventory.py:2
+
+Original notice (verbatim):
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+Paths (original first line):
+  clients/audio/card.rs:1
+  clients/audio/mod.rs:1
+  clients/audio/model.rs:1
+  clients/audio/monitor.rs:1
+  clients/audio/native.rs:1
+  clients/audio/params.rs:1
+  clients/bluez/agent.rs:1
+  clients/bluez/mod.rs:1
+  clients/bluez/object.rs:1
+  clients/bluez/rfkill.rs:1
+  clients/bluez/tests.rs:1
+  clients/display/output_tests.rs:1
+  clients/display/screen.rs:1
+  clients/display/tests.rs:1
+  clients/networkmanager/actions.rs:1
+  clients/networkmanager/ap_history.rs:1
+  clients/networkmanager/connections.rs:1
+  clients/networkmanager/hotspot.rs:1
+  clients/networkmanager/ip.rs:1
+  clients/networkmanager/lifecycle.rs:1
+  clients/networkmanager/lifecycle_tests.rs:1
+  clients/networkmanager/model.rs:1
+  clients/networkmanager/monitor.rs:1
+  clients/networkmanager/original_wire_tests.rs:1
+  clients/networkmanager/secret_reader.rs:1
+  clients/networkmanager/translation.rs:1
+  clients/networkmanager/translation_tests.rs:1
+  clients/networkmanager/vpn.rs:1
+  clients/networkmanager/vpn_editor.rs:1
+  clients/networkmanager/vpn_files.rs:1
+  clients/networkmanager/wifi.rs:1
+  clients/networkmanager/wifi_scan.rs:1
+  clients/networkmanager/wireguard.rs:1
+  clients/packagekit/installer.rs:1
+  clients/packagekit/mod.rs:1
+  clients/packagekit/transaction.rs:1
+  clients/packagekit/updates.rs:1
+  clients/tests/packagekit.rs:1
+  common/tests/russian.rs:1
+  files/src/lib.rs:1
+  files/src/linux.rs:1
+  files/src/listing.rs:1
+  files/src/mime.rs:1
+  files/src/model.rs:1
+  files/src/operations.rs:1
+  files/src/thumbnails/descriptors.rs:1
+  files/src/thumbnails/mod.rs:1
+  files/src/trash.rs:1
+  files/src/trash_monitor.rs:1
+  files/src/url.rs:1
+  files/tests/fileops.rs:1
+  files/tests/files.rs:1
+  files/tests/mime_contract.rs:1
+  files/tests/mime_regressions.rs:1
+  files/tests/models.rs:1
+  files/tests/task.rs:1
+  files/tests/thumbnails.rs:1
+  pdf/src/bin/lawn-pdf-thumbnailer.rs:1
+  pdf/src/fonts.rs:1
+  pdf/src/lib.rs:1
+  pdf/tests/document.rs:1
+
+Original notice (verbatim):
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
+// SPDX-License-Identifier: BSD-3-Clause
+Paths (original first line):
+  clients/accounts/account_picture.rs:1
+  clients/accounts/accounts_manager.rs:1
+  clients/accounts/mod.rs:1
+  clients/accounts/user_account.rs:1
+  clients/appearance/mod.rs:1
+  clients/delivery.rs:1
+  clients/fprint/enrollment.rs:1
+  clients/fprint/mod.rs:1
+  clients/fprint/reader.rs:1
+  clients/lib.rs:1
+  clients/networkmanager/mod.rs:1
+  clients/networkmanager/schema.rs:1
+  clients/networkmanager/schema_data.rs:1
+  clients/networkmanager/tests.rs:1
+  clients/powerprofiles/mod.rs:1
+  clients/tests/accounts.rs:1
+  clients/tests/appearance.rs:1
+  clients/tests/fprint.rs:1
+  clients/tests/support/mod.rs:1
+  clients/tests/support/peer.rs:1
+  clients/tests/time_power.rs:1
+  clients/tests/upower.rs:1
+  clients/timedate/mod.rs:1
+  clients/upower/battery_status.rs:1
+  clients/upower/device.rs:1
+  clients/upower/mod.rs:1
+  common/delivery.rs:1
+  common/framework_i18n.rs:1
+  files/src/applications_folder.rs:1
+  files/src/task.rs:1
+  files/src/volume.rs:1
+  files/tests/applications_folder.rs:1
+  files/tests/upstream_contract.rs:1
+  files/tests/volume_support/mod.rs:1
+  files/tests/volume_support/peer.rs:1
+  files/tests/volumes.rs:1
+
+Original notice (verbatim):
+// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com> (NightLight)
+Paths (original first line):
+  clients/display/mod.rs:6
+
+Original notice (verbatim):
+// SPDX-License-Identifier: BSD-3-Clause
+Paths (original first line):
+  common/tests/delivery.rs:1
+  common/tests/domain.rs:1
+  pdf/native/wrapper.h:1

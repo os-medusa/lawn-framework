@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Linux rfkill event ABI v1: index, type, operation, software and hardware block.
 use super::*;
 use std::{

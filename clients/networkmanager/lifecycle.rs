@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! User-initiated activation. Object paths and watches always belong to a single daemon owner.
 use super::{
     actions::{Login, Scope, hotspot_profile, join_profile},

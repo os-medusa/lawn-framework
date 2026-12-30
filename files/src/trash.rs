@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Freedesktop trash with a configurable mount table and home trash. Metadata and
 //! file payload are reserved independently; a failed move never removes a prior item.
 use crate::{

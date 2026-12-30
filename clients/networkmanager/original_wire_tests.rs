@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Stateful private-wire fixtures from client_test.cpp. Mutations on the fake manager do not
 //! replace a model directly: every assertion waits for D-Bus delivery and the Lawn event loop.
 use super::{

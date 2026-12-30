@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: BSD-3-Clause
 # Explicit CI fixture preparation. No installation; cargo test never fetches.
 set -euo pipefail
 out=${1:?usage: fetch-thumbnail-fonts.sh OUTPUT-DIRECTORY}

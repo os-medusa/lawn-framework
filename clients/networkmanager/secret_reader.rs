@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! User-initiated lookup for one NetworkManager profile/setting through the desktop
 //! Secret Service. Cannot search an entire keyring. Lock prompts belong to the
 //! keyring; a dismissal never yields a formerly locked item. No secret is logged.

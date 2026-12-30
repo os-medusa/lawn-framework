@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 //! Headless desktop clients. Construct them on the caller's Lawn EventLoop.
 pub mod accounts;
 pub mod appearance;

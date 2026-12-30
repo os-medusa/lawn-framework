@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 use super::{AccountType, PATH, PREFIX, SERVICE, UserAccount};
 use crate::delivery::Registration;
 use lawn_framework_common::tr;

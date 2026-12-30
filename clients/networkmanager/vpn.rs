@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 use super::schema::{KINDS, Values};
 use std::{fs, path::Path};
 const PREFIX: &str = "org.freedesktop.NetworkManager.";

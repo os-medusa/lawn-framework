@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Native registry observation and node control. Call dispatch on the creating thread.
 use super::{AudioObject, Kind, Properties, Registry, State, strict_id};
 use pipewire as pw;

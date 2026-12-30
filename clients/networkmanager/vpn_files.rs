@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Explicit import/export. The native WireGuard path never evaluates wg-quick hooks.
 //! Other plugins live in nmcli, not on NetworkManager's D-Bus interface.
 use super::{translation::tr, vpn::Plugins, *};

@@ -1,5 +1,4 @@
 #!/bin/sh
-# SPDX-License-Identifier: BSD-3-Clause
 # Run in the repo's root. No host audio socket or session service is used.
 set -eu
 fixtures=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)

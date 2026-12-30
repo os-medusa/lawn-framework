@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Optimistic, caller-owned profile settings view. Attach refresh to Monitor.changed.
 use super::{
     ip::{array, string},

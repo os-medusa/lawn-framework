@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Owned directory handles pin traversal to an opened directory, including after rename.
 use crate::url::{errno, valid_name};
 use std::{

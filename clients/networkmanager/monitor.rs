@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Event-loop view of a NetworkManager owner. Install matches before the initial
 //! read; if another signal arrives during a fetch, schedule exactly one more.
 //! All signals are delivered on the caller's Lawn event loop.

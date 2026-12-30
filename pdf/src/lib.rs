@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! PDFium-backed Linux PDF documents. Display coordinates start at the top left
 //! after rotation and cropping, in points; tile rectangles are scaled pixels.
 //! The packaged PDFium build has no V8 or XFA. No PDF actions are executed.

@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 use crate::{FileSystemUrl, Url, linux::*, operations::OperationContext, url::errno};
 use lawn_toolkit::base::{mime_detection as mime, paths};
 use std::{

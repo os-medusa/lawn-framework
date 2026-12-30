@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Stable rows computed from NetworkManager snapshots; no process-wide model.
 use super::{
     ACTIVE, DEVICE, OwnedObjectPath, Settings, Snapshot, VPN_ACTIVE, WIRELESS, get, paths,

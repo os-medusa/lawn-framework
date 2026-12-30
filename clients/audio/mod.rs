@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! Headless model of a PipeWire registry. No connection is opened by default.
 use std::collections::BTreeMap;
 

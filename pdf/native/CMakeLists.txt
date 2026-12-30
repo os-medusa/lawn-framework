@@ -1,5 +1,3 @@
-# SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-# SPDX-License-Identifier: BSD-3-Clause
 cmake_minimum_required(VERSION 3.16)
 project(lawn_pdfium LANGUAGES C CXX)
 set(FRAMEWORK_SOURCE "" CACHE PATH "Source checkout of cutefishos/cutefish-framework")

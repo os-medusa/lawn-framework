@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 //! Deliver D-Bus worker callbacks on the caller's Lawn event loop without sending
 //! the toolkit's single-threaded signals or a user callback across threads.
 use lawn_toolkit::base::event_loop::{EventLoop, LoopHandle};

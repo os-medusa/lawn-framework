@@ -1,5 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
 //! A headless Settings controller. Drive refresh from the display client's change
 //! stream. No UI timer is needed just to compute the confirmation countdown.
 use super::{DisplayClient, Operation, OutputModel, State};

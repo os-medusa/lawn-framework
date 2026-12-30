@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: 2026 Reion Wong <reionwong@gmail.com>
-// SPDX-License-Identifier: BSD-3-Clause
-
 //! Non-privileged client of the administrator-authorized shared folder service.
 //! This module never performs privileged filesystem operations itself.
 use lawn_toolkit::base::{

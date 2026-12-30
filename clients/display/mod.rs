@@ -18,9 +18,9 @@ use serde::Serialize;
 use std::time::Duration;
 use zvariant::DynamicType;
 
-pub const SERVICE: &str = "org.cutefish.DisplayConfig";
-pub const PATH: &str = "/org/cutefish/DisplayConfig1";
-pub const INTERFACE: &str = "org.cutefish.DisplayConfig1";
+pub const SERVICE: &str = "ru.medusium.lawn.DisplayConfig";
+pub const PATH: &str = "/ru/medusium/lawn/DisplayConfig";
+pub const INTERFACE: &str = "ru.medusium.lawn.DisplayConfig1";
 const BUS: &str = "org.freedesktop.DBus";
 const BUS_PATH: &str = "/org/freedesktop/DBus";
 fn error(name: &str, message: &str) -> Error {
@@ -84,11 +84,33 @@ impl DisplayClient {
         )
         .await
     }
+    /// Confirm the owned preview and wait for the compositor's persistence
+    /// verdict. The preview token and the returned operation token differ.
+    pub async fn confirm_with_result(&self, token: &str) -> Reply<Operation> {
+        self.request("ConfirmConfigurationWithResult", &(token,), true)
+            .await
+    }
+    /// Restore the owned preview and wait for the resulting state revision.
+    /// A successful explicit revert can carry the Cancelled error code.
+    pub async fn revert_with_result(&self, token: &str) -> Reply<Operation> {
+        self.request("RevertConfigurationWithResult", &(token,), true)
+            .await
+    }
     pub async fn confirm(&self, token: &str) -> Reply<()> {
-        self.proxy().send("ConfirmConfiguration", &(token,)).await
+        Self::require_success(self.confirm_with_result(token).await?)
     }
     pub async fn revert(&self, token: &str) -> Reply<()> {
-        self.proxy().send("RevertConfiguration", &(token,)).await
+        Self::require_success(self.revert_with_result(token).await?)
+    }
+    fn require_success(op: Operation) -> Reply<()> {
+        if op.succeeded && !op.degraded {
+            Ok(())
+        } else {
+            Err(error(
+                "ru.medusium.lawn.DisplayConfig1.Error.OperationFailed",
+                &op.message,
+            ))
+        }
     }
     pub async fn set_display_power(&self, on: bool) -> Reply<Operation> {
         self.request(
@@ -102,15 +124,21 @@ impl DisplayClient {
         self.request("SetDockedLidClosed", &(closed,), false).await
     }
     pub async fn set_night_light(&self, strength: f64, duration_ms: u32) -> Reply<()> {
-        let owner: String = self
-            .bus
-            .proxy(BUS, BUS_PATH, BUS)
-            .call("GetNameOwner", &(self.service.as_str(),))
-            .await?;
+        let owner = self.owner().await?;
         self.bus
             .proxy(&owner, PATH, INTERFACE)
             .send("SetNightLight", &(strength, duration_ms))
             .await
+    }
+    async fn owner(&self) -> Reply<String> {
+        if self.service.starts_with(':') {
+            Ok(self.service.clone())
+        } else {
+            self.bus
+                .proxy(BUS, BUS_PATH, BUS)
+                .call("GetNameOwner", &(self.service.as_str(),))
+                .await
+        }
     }
     async fn request<B: Serialize + DynamicType>(
         &self,
@@ -130,14 +158,7 @@ impl DisplayClient {
                     ..Default::default()
                 })
                 .await?;
-            let owner: String = if self.service.starts_with(':') {
-                self.service.clone()
-            } else {
-                self.bus
-                    .proxy(BUS, BUS_PATH, BUS)
-                    .call("GetNameOwner", &(self.service.as_str(),))
-                    .await?
-            };
+            let owner = self.owner().await?;
             let proxy = self.bus.proxy(&owner, PATH, INTERFACE);
             // Install the signal match *before* the request: a rejection may precede its reply.
             let mut events = proxy.signals(None).await?;

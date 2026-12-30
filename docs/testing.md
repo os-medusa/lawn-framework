@@ -4,12 +4,12 @@ The original test inventory is generated from the pinned upstream Git tree. Each
 
 ## Reproduce a release
 
-1. Check out a published commit on Linux. Verify your own Git credential helper has read access to the pinned private Toolkit.
+1. Check out a published commit on Linux. Verify that the exact Toolkit revision pinned in Cargo.toml is accessible.
 2. Run `CARGO_NET_GIT_FETCH_WITH_CLI=true cargo test --workspace --locked`. No root access is required; do not run the tests with sudo.
 3. Run `cargo tree --workspace --locked -e features`. The default library path must not activate GPUI or a desktop renderer.
 4. If packaging translations, run `scripts/compile-catalogs.sh "$PWD/target/locale"` with GNU gettext installed. The original catalog name is always `cutefish-framework.mo`, independent of the application domain.
 5. To audit the matrix, check out the upstream revision in a separate directory and run `python3 scripts/port-inventory.py /path/to/cutefish-framework --check`. It reads committed Git objects, not uncommitted changes there.
-6. In CI, configure `LAWN_TOOLKIT_READ_TOKEN` as a repository secret **scoped only to contents:read on os-medusa/lawn-toolkit**. An ordinary repository GITHUB_TOKEN is not sufficient. CI checks out that exact revision and clears persisted credentials before running Cargo. No private dependency is vendored. Do not use a public fork or weaken repository visibility to make CI pass.
+6. CI checks out the exact revision of the public os-medusa/lawn-toolkit repository and verifies it before running Cargo. No dependency is vendored and no credentials are persisted. Do not use a fork or weaken repository visibility to make CI pass.
 
 ## What each result proves
 

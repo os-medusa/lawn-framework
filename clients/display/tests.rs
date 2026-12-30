@@ -12,7 +12,7 @@ type Actions = Arc<Mutex<Vec<(Vec<String>, u32)>>>;
 struct Service {
     actions: Actions,
 }
-#[zbus::interface(name = "org.cutefish.DisplayConfig1")]
+#[zbus::interface(name = "ru.medusium.lawn.DisplayConfig1")]
 impl Service {
     async fn set_display_power(
         &self,
@@ -307,7 +307,7 @@ struct Deferred {
     seen: Arc<Mutex<Vec<(String, u32)>>>,
     light: Arc<Mutex<Vec<(f64, u32, bool)>>>,
 }
-#[zbus::interface(name = "org.cutefish.DisplayConfig1")]
+#[zbus::interface(name = "ru.medusium.lawn.DisplayConfig1")]
 impl Deferred {
     fn set_display_power(&self, _ids: Vec<String>, state: u32) -> String {
         let token = format!("power{state}");
@@ -439,4 +439,184 @@ fn losing_service_fails_pending_request() {
         op.unwrap_err().name,
         "org.freedesktop.DBus.Error.Disconnected"
     );
+}
+
+/// Preview completion is different from transport acceptance. Publish only
+/// the Lawn wire identity here, independent of the client constants.
+#[derive(Clone)]
+struct PreviewService {
+    current: Arc<Mutex<State>>,
+    light: Arc<Mutex<Vec<(f64, u32, bool)>>>,
+}
+impl PreviewService {
+    async fn finish_preview(&self, token: &str, keep: bool, emitter: SignalEmitter<'_>) -> String {
+        let operation = if keep { "confirm-op" } else { "revert-op" };
+        let (ok, generation, revision) = {
+            let mut state = self.current.lock().unwrap();
+            let ok = !state.preview_token.is_empty() && state.preview_token == token;
+            if ok {
+                state.preview_token.clear();
+                state.preview_deadline_ms = 0;
+                if !keep {
+                    state.applied_revision += 1;
+                }
+            }
+            (ok, state.topology_generation, state.applied_revision)
+        };
+        let (code, message) = match (ok, keep) {
+            (true, true) => (0, ""),
+            (true, false) => (13, "Display preview reverted"),
+            _ => (13, "The preview token is not owned by this client"),
+        };
+        Service::operation_finished(&emitter, "unrelated", true, false, 0, "", vec![], 1, 1)
+            .await
+            .unwrap();
+        Service::operation_finished(
+            &emitter,
+            operation,
+            ok,
+            false,
+            code,
+            message,
+            vec![],
+            generation,
+            revision,
+        )
+        .await
+        .unwrap();
+        operation.into()
+    }
+}
+#[zbus::interface(name = "ru.medusium.lawn.DisplayConfig1")]
+impl PreviewService {
+    fn get_state(&self) -> State {
+        self.current.lock().unwrap().clone()
+    }
+    async fn confirm_configuration_with_result(
+        &self,
+        preview_token: &str,
+        #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
+    ) -> String {
+        self.finish_preview(preview_token, true, emitter).await
+    }
+    async fn revert_configuration_with_result(
+        &self,
+        preview_token: &str,
+        #[zbus(signal_emitter)] emitter: SignalEmitter<'_>,
+    ) -> String {
+        self.finish_preview(preview_token, false, emitter).await
+    }
+    fn set_night_light(
+        &self,
+        strength: f64,
+        duration_ms: u32,
+        #[zbus(header)] header: zbus::message::Header<'_>,
+    ) {
+        self.light.lock().unwrap().push((
+            strength,
+            duration_ms,
+            header
+                .primary()
+                .flags()
+                .contains(zbus::message::Flags::NoReplyExpected),
+        ));
+    }
+}
+
+#[test]
+fn preview_verdict_and_direct_unique_owner() {
+    const NATIVE_PATH: &str = "/ru/medusium/lawn/DisplayConfig";
+    const NATIVE_NAME: &str = "ru.medusium.lawn.DisplayConfig";
+    let preview = PreviewService {
+        current: Arc::new(Mutex::new(State {
+            preview_token: "preview-a".into(),
+            preview_deadline_ms: 15000,
+            ..fixture()
+        })),
+        light: Default::default(),
+    };
+    // The direct unique-name path also works over an isolated peer transport.
+    // In usual CI use a real temporary private bus with registered well-known
+    // name, then address the returned unique owner explicitly.
+    let broker;
+    let (server, connection) = if std::env::var("LAWN_TEST_PEER").as_deref() == Ok("1") {
+        use zbus::{
+            Guid,
+            connection::{Builder, socket::Channel},
+        };
+        async_io::block_on(async {
+            let (a, b) = Channel::pair();
+            let guid = Guid::generate();
+            let s = Builder::authenticated_socket(a, guid.clone())
+                .unwrap()
+                .p2p()
+                .unique_name(":1.10")
+                .unwrap()
+                .serve_at(NATIVE_PATH, preview.clone())
+                .unwrap()
+                .build()
+                .await
+                .unwrap();
+            let c = Builder::authenticated_socket(b, guid)
+                .unwrap()
+                .p2p()
+                .unique_name(":1.11")
+                .unwrap()
+                .build()
+                .await
+                .unwrap();
+            (Connection::from_native(s), Connection::from_native(c))
+        })
+    } else {
+        broker = support::Bus::new();
+        (
+            broker.serve(NATIVE_PATH, NATIVE_NAME, preview.clone()),
+            broker.connect(),
+        )
+    };
+    let owner = server.unique_name();
+    assert!(owner.starts_with(':'));
+    let c = DisplayClient::new(connection, owner);
+    async_io::block_on(async {
+        let state = c.state().await.unwrap();
+        assert_eq!(state.preview_token, "preview-a");
+        let rejected = c.confirm_with_result("wrong-token").await.unwrap();
+        assert_eq!(rejected.token, "confirm-op");
+        assert!(!rejected.succeeded);
+        assert_eq!(c.state().await.unwrap().preview_token, "preview-a");
+        assert!(c.confirm("wrong-token").await.is_err());
+        let confirmed = c.confirm_with_result("preview-a").await.unwrap();
+        assert!(confirmed.succeeded);
+        assert!(c.state().await.unwrap().preview_token.is_empty());
+
+        {
+            let mut state = preview.current.lock().unwrap();
+            state.preview_token = "preview-b".into();
+        }
+        let reverted = c.revert_with_result("preview-b").await.unwrap();
+        assert_eq!(reverted.token, "revert-op");
+        assert!(reverted.succeeded);
+        assert_eq!(reverted.error_code, 13);
+        assert_eq!(c.state().await.unwrap().applied_revision, 9);
+        assert!(c.state().await.unwrap().preview_token.is_empty());
+
+        preview.current.lock().unwrap().preview_token = "preview-c".into();
+        c.revert("preview-c").await.unwrap();
+        assert_eq!(c.state().await.unwrap().applied_revision, 10);
+
+        c.set_night_light(0.5, 1000).await.unwrap();
+        let end = std::time::Instant::now() + Duration::from_secs(2);
+        while preview.light.lock().unwrap().is_empty() {
+            assert!(std::time::Instant::now() < end);
+            async_io::Timer::after(Duration::from_millis(1)).await;
+        }
+        assert_eq!(*preview.light.lock().unwrap(), [(0.5, 1000, true)]);
+    });
+}
+
+#[test]
+fn lawn_display_contract_has_no_legacy_identity() {
+    assert_eq!(SERVICE, "ru.medusium.lawn.DisplayConfig");
+    assert_eq!(PATH, "/ru/medusium/lawn/DisplayConfig");
+    assert_eq!(INTERFACE, "ru.medusium.lawn.DisplayConfig1");
 }

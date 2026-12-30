@@ -7,6 +7,10 @@
 use serde::{Deserialize, Serialize};
 use zvariant::Type;
 
+// These bit positions are the compositor's DisplayCapability wire values.
+pub const SCALE: u32 = 1 << 0;
+pub const ROTATION: u32 = 1 << 1;
+pub const SOFTWARE_MIRROR: u32 = 1 << 2;
 pub const COLOR_TRANSFORM: u32 = 1 << 7;
 pub type MirrorGroups = Vec<Vec<String>>;
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
@@ -156,6 +160,10 @@ mod tests {
     use super::*;
     #[test]
     fn exact_versioned_signatures() {
+        assert_eq!(
+            (SCALE, ROTATION, SOFTWARE_MIRROR, COLOR_TRANSFORM),
+            (1, 2, 4, 128)
+        );
         assert_eq!(Mode::SIGNATURE.to_string(), "(iiiiiiubbs)");
         assert_eq!(RequestedMode::SIGNATURE.to_string(), "(iiiiiiubs)");
         assert_eq!(

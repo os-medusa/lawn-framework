@@ -73,7 +73,7 @@ impl Screen {
     ) -> Reply<Option<Operation>> {
         if self.pending_confirmation() {
             return Err(Error {
-                name: "org.cutefish.DisplayConfig.Busy".into(),
+                name: "ru.medusium.lawn.DisplayConfig.Busy".into(),
                 message: "A preview awaits confirmation.".into(),
             });
         }

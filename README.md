@@ -15,7 +15,7 @@ This is a Rust API, not a C++ ABI shim. The [module-by-module and case-by-case m
 
 ## Build and verify
 
-Use Rust stable with Cargo (2024 edition), a Linux C toolchain, pkg-config, ICU development headers and a D-Bus daemon for isolated private test sessions. The PDF crate’s test suite needs the [pinned native build](pdf/README.md#build-and-run). Cargo must have read access to the private sibling repository `os-medusa/lawn-toolkit`; use your normal Git credential helper, never a token in Cargo.toml. The dependency is pinned by its full Git revision; Toolkit's default GPUI feature is disabled. Framework service/object/interface names and gettext domains remain their upstream names.
+Use Rust stable with Cargo (2024 edition), a Linux C toolchain, pkg-config, ICU development headers and a D-Bus daemon for isolated private test sessions. The PDF crate’s test suite needs the [pinned native build](pdf/README.md#build-and-run). Cargo must have read access to the private sibling repository `os-medusa/lawn-toolkit`; use your normal Git credential helper, never a token in Cargo.toml. The dependency follows Toolkit's `main` branch and the committed Cargo.lock records an exact revision for reproducible locked builds. Run `cargo update -p lawn-toolkit` to fetch a new main revision; Toolkit's default GPUI feature is disabled. Framework service/object/interface names and gettext domains remain their upstream names.
 
 ```sh
 # Build the pinned PDFium runtime as in pdf/README.md first.

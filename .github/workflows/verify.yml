@@ -27,16 +27,37 @@ jobs:
           cmp LICENSE .ci-deps/upstream/LICENSE
           diff -qr po .ci-deps/upstream/po
           scripts/compile-catalogs.sh "$RUNNER_TEMP/locale"
+      - name: Resolve locked Toolkit revision
+        id: toolkit
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import re
+          import tomllib
+          from pathlib import Path
+          dependency = tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["dependencies"]["lawn-toolkit"]
+          assert dependency["git"] == "https://github.com/os-medusa/lawn-toolkit"
+          assert dependency["branch"] == "main" and "rev" not in dependency
+          packages = tomllib.loads(Path("Cargo.lock").read_text())["package"]
+          toolkit = [p for p in packages if p["name"] == "lawn-toolkit"]
+          assert len(toolkit) == 1
+          source = toolkit[0]["source"]
+          match = re.fullmatch(r"git\+https://github\.com/os-medusa/lawn-toolkit\?branch=main#([0-9a-f]{40})", source)
+          assert match, "Toolkit lock must resolve the main branch"
+          print(f"revision={match[1]}")
+          PY
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: os-medusa/lawn-toolkit
-          ref: edbce85d17a9bae34b53ed2b3a364877daac7b46
+          ref: ${{ steps.toolkit.outputs.revision }}
           path: .ci-deps/lawn-toolkit
           fetch-depth: 0
           persist-credentials: false
       - name: Use verified local toolkit checkout
+        env:
+          TOOLKIT_REVISION: ${{ steps.toolkit.outputs.revision }}
         run: |
-          test "$(git -C .ci-deps/lawn-toolkit rev-parse HEAD)" = edbce85d17a9bae34b53ed2b3a364877daac7b46
+          test "$(git -C .ci-deps/lawn-toolkit rev-parse HEAD)" = "$TOOLKIT_REVISION"
+          git -C .ci-deps/lawn-toolkit branch -f main "$TOOLKIT_REVISION"
           git config --global url."file://$GITHUB_WORKSPACE/.ci-deps/lawn-toolkit".insteadOf https://github.com/os-medusa/lawn-toolkit
       - name: Dependencies
         run: |

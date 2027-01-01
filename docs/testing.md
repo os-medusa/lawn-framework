@@ -4,12 +4,12 @@ The original test inventory is generated from the pinned upstream Git tree. Each
 
 ## Reproduce a release
 
-1. Check out a published commit on Linux. Verify that the exact Toolkit revision pinned in Cargo.toml is accessible.
+1. Check out a published commit on Linux. Verify that Toolkit main is accessible. For a new developer build, run `CARGO_NET_GIT_FETCH_WITH_CLI=true cargo generate-lockfile` once; for release replay, restore the original generated Cargo.lock instead.
 2. Run `CARGO_NET_GIT_FETCH_WITH_CLI=true cargo test --workspace --locked`. No root access is required; do not run the tests with sudo.
 3. Run `cargo tree --workspace --locked -e features`. The default library path must not activate GPUI or a desktop renderer.
 4. If packaging translations, run `scripts/compile-catalogs.sh "$PWD/target/locale"` with GNU gettext installed. The original catalog name is always `cutefish-framework.mo`, independent of the application domain.
 5. To audit the matrix, check out the upstream revision in a separate directory and run `python3 scripts/port-inventory.py /path/to/cutefish-framework --check`. It reads committed Git objects, not uncommitted changes there.
-6. CI reads the exact main-branch revision of os-medusa/lawn-toolkit from Cargo.lock, checks it out and verifies it before running Cargo. No dependency is vendored and no credentials are persisted. Do not use a fork or weaken repository visibility to make CI pass.
+6. CI checks out Toolkit main once, resolves Cargo.lock against that exact checkout, and verifies the resulting SHA before locked compilation. No dependency is vendored and no credentials are persisted. Do not use a fork or weaken repository visibility to make CI pass.
 
 ## What each result proves
 

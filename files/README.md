@@ -30,6 +30,7 @@ fn names(folder: &Path) -> io::Result<Vec<std::ffi::OsString>> {
 **Build and test.** From the workspace root with access to the pinned Lawn Toolkit checkout, Linux development headers and ICU4C available to pkg-config:
 
 ```sh
+cargo generate-lockfile # first checkout only; preserve an existing release lock
 cargo test --locked -p lawn-files --all-targets
 cargo clippy --locked -p lawn-files --all-targets -- -D warnings
 ```

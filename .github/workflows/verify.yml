@@ -27,11 +27,30 @@ jobs:
           cmp LICENSE .ci-deps/upstream/LICENSE
           diff -qr po .ci-deps/upstream/po
           scripts/compile-catalogs.sh "$RUNNER_TEMP/locale"
-      - name: Resolve locked Toolkit revision
-        id: toolkit
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: os-medusa/lawn-toolkit
+          ref: main
+          path: .ci-deps/lawn-toolkit
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Dependencies
         run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import re
+          sudo apt-get install -y --no-install-recommends dbus-daemon shared-mime-info pkg-config libicu-dev libclang-dev libpipewire-0.3-dev libspa-0.2-dev pipewire-bin libspa-0.2-modules libpipewire-0.3-modules
+          rustup toolchain install 1.101.0 --profile minimal --no-self-update
+      - name: Resolve current Toolkit once and verify generated lock
+        env:
+          CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+        run: |
+          set -eu
+          TOOLKIT_REVISION="$(git -C .ci-deps/lawn-toolkit rev-parse HEAD)"
+          export TOOLKIT_REVISION
+          test "$TOOLKIT_REVISION" = "$(git -C .ci-deps/lawn-toolkit rev-parse refs/remotes/origin/main)"
+          test "$TOOLKIT_REVISION" = "$(git -C .ci-deps/lawn-toolkit rev-parse refs/heads/main)"
+          git config --global url."file://$GITHUB_WORKSPACE/.ci-deps/lawn-toolkit".insteadOf https://github.com/os-medusa/lawn-toolkit
+          cargo +1.101.0 generate-lockfile
+          python3 - <<'PY'
+          import os
           import tomllib
           from pathlib import Path
           dependency = tomllib.loads(Path("Cargo.toml").read_text())["workspace"]["dependencies"]["lawn-toolkit"]
@@ -40,29 +59,8 @@ jobs:
           packages = tomllib.loads(Path("Cargo.lock").read_text())["package"]
           toolkit = [p for p in packages if p["name"] == "lawn-toolkit"]
           assert len(toolkit) == 1
-          source = toolkit[0]["source"]
-          match = re.fullmatch(r"git\+https://github\.com/os-medusa/lawn-toolkit\?branch=main#([0-9a-f]{40})", source)
-          assert match, "Toolkit lock must resolve the main branch"
-          print(f"revision={match[1]}")
+          assert toolkit[0]["source"] == "git+https://github.com/os-medusa/lawn-toolkit?branch=main#" + os.environ["TOOLKIT_REVISION"]
           PY
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          repository: os-medusa/lawn-toolkit
-          ref: ${{ steps.toolkit.outputs.revision }}
-          path: .ci-deps/lawn-toolkit
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Use verified local toolkit checkout
-        env:
-          TOOLKIT_REVISION: ${{ steps.toolkit.outputs.revision }}
-        run: |
-          test "$(git -C .ci-deps/lawn-toolkit rev-parse HEAD)" = "$TOOLKIT_REVISION"
-          git -C .ci-deps/lawn-toolkit branch -f main "$TOOLKIT_REVISION"
-          git config --global url."file://$GITHUB_WORKSPACE/.ci-deps/lawn-toolkit".insteadOf https://github.com/os-medusa/lawn-toolkit
-      - name: Dependencies
-        run: |
-          sudo apt-get install -y --no-install-recommends dbus-daemon shared-mime-info pkg-config libicu-dev libclang-dev libpipewire-0.3-dev libspa-0.2-dev pipewire-bin libspa-0.2-modules libpipewire-0.3-modules
-          rustup toolchain install 1.101.0 --profile minimal --no-self-update
       - name: Verify Lawn display wire and preview verdicts on the private bus
         env:
           CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
@@ -101,4 +99,4 @@ jobs:
           CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
         run: |
           cargo +1.101.0 test --locked -p lawn-clients --features native-audio
-          RUSTUP_TOOLCHAIN=1.101.0 clients/audio/test-private.sh
+          RUSTUP_TOOLCHAIN=1.101.0 clients/audio/test-private.sh cargo test --locked -p lawn-clients --features native-audio --lib private_daemon_virtual_sink -- --ignored

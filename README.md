@@ -15,13 +15,14 @@ This is a Rust API, not a C++ ABI shim. The [module-by-module and case-by-case m
 
 ## Build and verify
 
-Use Rust stable with Cargo (2024 edition), a Linux C toolchain, pkg-config, ICU development headers and a D-Bus daemon for isolated private test sessions. The PDF crate’s test suite needs the [pinned native build](pdf/README.md#build-and-run). Cargo must have read access to the private sibling repository `os-medusa/lawn-toolkit`; use your normal Git credential helper, never a token in Cargo.toml. The dependency follows Toolkit's `main` branch and the committed Cargo.lock records an exact revision for reproducible locked builds. Run `cargo update -p lawn-toolkit` to fetch a new main revision; Toolkit's default GPUI feature is disabled. Framework service/object/interface names and gettext domains remain their upstream names.
+Use Rust stable with Cargo (2024 edition), a Linux C toolchain, pkg-config, ICU development headers and a D-Bus daemon for isolated private test sessions. The PDF crate’s test suite needs the [pinned native build](pdf/README.md#build-and-run). Cargo must have read access to the private sibling repository `os-medusa/lawn-toolkit`; use your normal Git credential helper, never a token in Cargo.toml. The dependency follows Toolkit's `main` branch and the locally generated Cargo.lock records an exact revision for reproducible locked builds. Generate it before locked commands; for subsequent developer updates run `cargo update -p lawn-toolkit`. Package builds retain their generated lock as an exact build input; don't regenerate it during compilation. Toolkit's default GPUI feature is disabled. Framework service/object/interface names and gettext domains remain their upstream names.
 
 ```sh
 # Build the pinned PDFium runtime as in pdf/README.md first.
 export LAWN_PDFIUM_LIBRARY="$PWD/build/pdfium/liblawn-pdfium-8158.so"
+CARGO_NET_GIT_FETCH_WITH_CLI=true cargo generate-lockfile
 CARGO_NET_GIT_FETCH_WITH_CLI=true cargo test --workspace --locked
-cargo tree --workspace -e features
+cargo tree --workspace --locked -e features
 python3 scripts/port-inventory.py /path/to/cutefish-framework --check
 # Optional: compile the preserved translations into a staging directory with GNU gettext
 scripts/compile-catalogs.sh "$PWD/target/locale"

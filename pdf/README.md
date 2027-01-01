@@ -18,6 +18,7 @@ cmake --build build/pdfium
 nm -D --defined-only build/pdfium/liblawn-pdfium-8158.so | awk '{print $3}' | LC_ALL=C sort > build/pdfium/actual-symbols
 LC_ALL=C sort pdf/native/functions.txt | diff -u - build/pdfium/actual-symbols
 export LAWN_PDFIUM_LIBRARY="$PWD/build/pdfium/liblawn-pdfium-8158.so"
+cargo generate-lockfile # first checkout only; preserve an existing release lock
 cargo test --locked -p lawn-framework-pdf
 cargo run --locked -p lawn-framework-pdf --bin lawn-pdf-thumbnailer -- input.pdf output.png 256
 ```

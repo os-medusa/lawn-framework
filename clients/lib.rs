@@ -3,6 +3,8 @@ pub mod accounts;
 pub mod appearance;
 pub mod audio;
 pub mod bluez;
+#[cfg(target_os = "linux")]
+pub mod brightness;
 mod delivery;
 pub mod display;
 pub mod fprint;

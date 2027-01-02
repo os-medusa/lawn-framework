@@ -1,0 +1,19 @@
+[package]
+name = "lawn-preferences"
+version = "0.1.0"
+edition = "2024"
+license = "BSD-3-Clause"
+repository = "https://github.com/os-medusa/lawn-framework"
+description = "Headless ordinary Lawn desktop preferences"
+
+[features]
+default = []
+# Only for a deliberately transferred Dock configuration owner.
+dock-material-write = []
+
+[dependencies]
+toml_edit = "=0.25.22"
+rustix = { version = "=1.1.7", features = ["fs", "process"] }
+
+[dev-dependencies]
+tempfile = "=3.27.0"

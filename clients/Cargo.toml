@@ -24,6 +24,9 @@ zvariant = "5"
 lawn-framework-common.workspace = true
 libc = "0.2"
 
+[target.'cfg(target_os = "linux")'.dependencies]
+async-process = "2"
+
 [dev-dependencies]
 rspolib = "=0.1.2"
 zbus = { version = "5", default-features = false, features = ["async-io","bus-impl"] }

@@ -6,6 +6,8 @@
 //! No direct writes, DDC discovery, daemon or elevated operation.
 //! Logind may resolve the caller's uniquely elected graphical session when
 //! a normal user-service activation has no direct session membership.
+/// Hardware brightness on an explicitly selected external display.
+pub mod ddc;
 use futures_lite::future;
 use std::{
     collections::HashMap,

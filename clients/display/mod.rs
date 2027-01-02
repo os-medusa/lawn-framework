@@ -7,6 +7,7 @@
 //! Native DisplayConfig1 client. Awaiting a configuration returns only after its
 //! completion and corresponding state revision, never just the acceptance token.
 mod types;
+pub mod night_light;
 pub use types::*;
 mod screen;
 pub use screen::Screen;

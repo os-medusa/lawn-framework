@@ -8,6 +8,21 @@ GetState preserves separate top-level D-Bus arguments and the field order of nes
 
 `NightLight` wraps the separate services-daemon interface `org.cutefish.Services.NightLight`. Read current properties, subscribe to its native change stream and use its setters. Unlike C++, no speculative local “setter succeeded” property value is published.
 
+For the native compositor use `display::night_light::NightLightClient`. This
+uses the existing DisplayConfig1 owner, and separate
+`GetNightLightState` / `SetNightLightConfiguration` / `NightLightChanged`
+wire members. The compositor owns persistence, local-time scheduling, preview
+and session admission, and the one native transform path. The client validates
+temperature (2500–6500 K in 100 K steps), named schedule modes (Manual or
+Custom) and distinct minute-of-day start/end values (including overnight
+intervals). Do not use the old fire-and-forget tint setter or fall back to the
+legacy daemon for native settings. A submitted policy is reported as applied
+only after reading the exact accepted configuration and revision from the same
+live owner. Enabled policy, currently active intent and requested output
+counts are separate from physical presentation; timeout/conflict is an
+unconfirmed result, not proof that the display remained unchanged. The signal
+is advisory invalidation and can carry an unchanged configuration revision.
+
 Tests cover signature/tuple fidelity, drafts, duplicate resolutions with different refresh rates, mirror switching, placement, preview and power/lid completion. With a session daemon available the service fixture uses a private bus; on socket-restricted hosts `LAWN_TEST_PEER=1` selects in-memory zbus channels. Neither path opens the real session service or monitors.
 
 ## Upstream regression scenarios

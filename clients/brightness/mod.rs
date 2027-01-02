@@ -3,7 +3,9 @@
 //! Linux backlight ABI and org.freedesktop.login1.Session.SetBrightness:
 //! https://docs.kernel.org/gpu/backlight.html
 //! https://www.freedesktop.org/software/systemd/man/latest/org.freedesktop.login1.html
-//! No direct writes, DDC discovery, daemon, fallback or elevated operation.
+//! No direct writes, DDC discovery, daemon or elevated operation.
+//! Logind may resolve the caller's uniquely elected graphical session when
+//! a normal user-service activation has no direct session membership.
 use futures_lite::future;
 use std::{
     collections::HashMap,
@@ -23,6 +25,7 @@ const SERVICE: &str = "org.freedesktop.login1";
 const MANAGER: &str = "org.freedesktop.login1.Manager";
 const MANAGER_PATH: &str = "/org/freedesktop/login1";
 const SESSION: &str = "org.freedesktop.login1.Session";
+const USER: &str = "org.freedesktop.login1.User";
 const SEAT: &str = "org.freedesktop.login1.Seat";
 const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
 const BACKLIGHT: &str = "/sys/class/backlight";
@@ -32,6 +35,7 @@ const LEGACY_INTERFACE: &str = "org.cutefish.Services.Brightness";
 const DEADLINE: Duration = Duration::from_secs(2);
 const MAX_REPLY_BYTES: usize = 32 * 1024;
 const MAX_PROPERTIES: usize = 128;
+const MAX_USER_SESSIONS: usize = 32;
 
 /// Read-only observations may be 0. Requests always have a nonzero floor.
 pub const MIN_PERCENT: u8 = 1;
@@ -89,7 +93,37 @@ struct SessionStamp {
     seat_path: OwnedObjectPath,
     uid: u32,
     incarnation: u64,
+    route: SessionRoute,
 }
+#[derive(Clone, PartialEq, Eq)]
+enum SessionRoute {
+    Caller,
+    Elected {
+        user_path: OwnedObjectPath,
+        user_incarnation: u64,
+    },
+}
+type SessionEntry = (String, OwnedObjectPath);
+#[derive(PartialEq, Eq)]
+struct UserElection {
+    user_path: OwnedObjectPath,
+    incarnation: u64,
+    display: SessionEntry,
+    sessions: Vec<SessionEntry>,
+}
+#[derive(PartialEq, Eq)]
+struct NongraphicalSession {
+    entry: SessionEntry,
+    kind: String,
+    incarnation: u64,
+}
+#[derive(PartialEq, Eq)]
+struct ElectedSession {
+    election: UserElection,
+    others: Vec<NongraphicalSession>,
+    selected: SessionStamp,
+}
+
 #[derive(Clone, PartialEq, Eq)]
 struct InternalLink {
     path: PathBuf,
@@ -181,24 +215,39 @@ impl<'a> BacklightClient<'a> {
         if caller_uid != uid {
             return Err(BrightnessError::InactiveSession);
         }
-        // PID 0 asks logind to resolve the *caller*, not a guessed environment
-        // session or the user's elected session on another seat.
-        let path: OwnedObjectPath = call(
-            self.bus,
-            &owner,
-            MANAGER_PATH,
-            MANAGER,
-            "GetSessionByPID",
-            &(0u32,),
-        )
-        .await?;
-        if !path
-            .as_str()
-            .starts_with("/org/freedesktop/login1/session/")
-        {
-            return Err(BrightnessError::Malformed);
+        // Prefer the caller's real session. Only an authenticated, specific
+        // no-session response admits the documented user-service lookup.
+        let stamp = match caller_session(self.bus, &owner).await? {
+            Some(path) => self.active_session(&owner, uid, &path, None).await?,
+            None => {
+                // Repeat the complete selected and competing session
+                // evidence, not just the (id,path) roster. An existing
+                // session's type/lock/active state can change without its
+                // list entry changing. The caller must still actually be
+                // outside a session. These bounded observations do not
+                // constitute an atomic snapshot of logind.
+                let first = self.elected_session(&owner, uid).await?;
+                let second = self.elected_session(&owner, uid).await?;
+                if first != second || caller_session(self.bus, &owner).await?.is_some() {
+                    return Err(BrightnessError::Stale);
+                }
+                second.selected
+            }
+        };
+        if current_owner(self.bus, SERVICE).await? != owner {
+            return Err(BrightnessError::Stale);
         }
-        let mut props = properties(self.bus, &owner, path.as_str(), SESSION).await?;
+        Ok(stamp)
+    }
+
+    async fn active_session(
+        &self,
+        owner: &str,
+        uid: u32,
+        path: &OwnedObjectPath,
+        election: Option<&UserElection>,
+    ) -> Result<SessionStamp> {
+        let mut props = properties(self.bus, owner, path.as_str(), SESSION).await?;
         let id: String = property(&mut props, "Id")?;
         let user: (u32, OwnedObjectPath) = property(&mut props, "User")?;
         let (seat, seat_path): (String, OwnedObjectPath) = property(&mut props, "Seat")?;
@@ -213,6 +262,13 @@ impl<'a> BacklightClient<'a> {
             || !active || remote || locked
             || class != "user"
             || !matches!(kind.as_str(), "wayland" | "tty")
+            || election.is_some_and(|elected| {
+                kind != "wayland"
+                    || user.1 != elected.user_path
+                    || id != elected.display.0
+                    || path != &elected.display.1
+                    || incarnation == 0
+            })
             // The built-in backlight has no multi-seat association in this
             // client. Do not offer it on a different seat.
             || seat != "seat0"
@@ -220,23 +276,161 @@ impl<'a> BacklightClient<'a> {
         {
             return Err(BrightnessError::InactiveSession);
         }
-        let mut seat_props = properties(self.bus, &owner, seat_path.as_str(), SEAT).await?;
+        let mut seat_props = properties(self.bus, owner, seat_path.as_str(), SEAT).await?;
         let seat_id: String = property(&mut seat_props, "Id")?;
         let active_session: (String, OwnedObjectPath) = property(&mut seat_props, "ActiveSession")?;
-        if seat_id != seat
-            || active_session != (id.clone(), path.clone())
-            || current_owner(self.bus, SERVICE).await? != owner
-        {
+        if seat_id != seat || active_session != (id.clone(), path.clone()) {
             return Err(BrightnessError::Stale);
         }
+        let route = match election {
+            Some(election) => SessionRoute::Elected {
+                user_path: election.user_path.clone(),
+                user_incarnation: election.incarnation,
+            },
+            None => SessionRoute::Caller,
+        };
         Ok(SessionStamp {
-            owner,
-            path,
+            owner: owner.to_owned(),
+            path: path.clone(),
             id,
             seat,
             seat_path,
             uid,
             incarnation,
+            route,
+        })
+    }
+
+    /// These are ordinary read-only logind lookups, not a session selector
+    /// supplied by UI/environment. GetUserByPID(0) binds the sender's actual
+    /// owning user (which logind uses for "auto") to the current ordinary UID.
+    async fn elected_user(&self, owner: &str, uid: u32) -> Result<OwnedObjectPath> {
+        let by_uid: OwnedObjectPath =
+            call(self.bus, owner, MANAGER_PATH, MANAGER, "GetUser", &(uid,)).await?;
+        let by_pid: OwnedObjectPath = call(
+            self.bus,
+            owner,
+            MANAGER_PATH,
+            MANAGER,
+            "GetUserByPID",
+            &(0u32,),
+        )
+        .await?;
+        if by_uid != by_pid || by_uid.as_str() != format!("/org/freedesktop/login1/user/_{uid}") {
+            return Err(BrightnessError::InactiveSession);
+        }
+        Ok(by_uid)
+    }
+
+    async fn auto_session(&self, owner: &str) -> Result<OwnedObjectPath> {
+        let path: OwnedObjectPath = call(
+            self.bus,
+            owner,
+            MANAGER_PATH,
+            MANAGER,
+            "GetSession",
+            &("auto",),
+        )
+        .await?;
+        if !concrete_session_path(&path) {
+            return Err(BrightnessError::Malformed);
+        }
+        Ok(path)
+    }
+
+    async fn read_user_election(
+        &self,
+        owner: &str,
+        uid: u32,
+        user_path: &OwnedObjectPath,
+    ) -> Result<UserElection> {
+        let mut props = properties(self.bus, owner, user_path.as_str(), USER).await?;
+        let user_uid: u32 = property(&mut props, "UID")?;
+        let incarnation: u64 = property(&mut props, "TimestampMonotonic")?;
+        let display: SessionEntry = property(&mut props, "Display")?;
+        let mut sessions: Vec<SessionEntry> = property(&mut props, "Sessions")?;
+        if user_uid != uid || incarnation == 0 {
+            return Err(BrightnessError::InactiveSession);
+        }
+        // The empty Display tuple describes absence, not a usable target.
+        if display.0.is_empty() || !concrete_session_path(&display.1) {
+            return Err(BrightnessError::InactiveSession);
+        }
+        if sessions.is_empty() || sessions.len() > MAX_USER_SESSIONS {
+            return Err(BrightnessError::Ambiguous);
+        }
+        for (i, (id, path)) in sessions.iter().enumerate() {
+            if id.is_empty()
+                || !concrete_session_path(path)
+                || sessions[..i]
+                    .iter()
+                    .any(|entry| &entry.0 == id || &entry.1 == path)
+            {
+                return Err(BrightnessError::Malformed);
+            }
+        }
+        if !sessions.contains(&display) {
+            return Err(BrightnessError::Stale);
+        }
+        // User.Sessions ordering is not an identity.
+        sessions.sort_by(|a, b| a.0.cmp(&b.0));
+        Ok(UserElection {
+            user_path: user_path.clone(),
+            incarnation,
+            display,
+            sessions,
+        })
+    }
+
+    async fn elected_session(&self, owner: &str, uid: u32) -> Result<ElectedSession> {
+        let user_path = self.elected_user(owner, uid).await?;
+        let election = self.read_user_election(owner, uid, &user_path).await?;
+        if self.auto_session(owner).await? != election.display.1 {
+            return Err(BrightnessError::Stale);
+        }
+        // Do not choose among graphical sessions: any other graphical
+        // session of this UID, even inactive/remote/on another seat, makes
+        // user-service activation ambiguous. Known nongraphical sessions
+        // (including the user manager) may coexist. Unreadable or unknown
+        // types are not evidence of absence.
+        let mut others = Vec::with_capacity(election.sessions.len() - 1);
+        for (id, path) in &election.sessions {
+            if path == &election.display.1 {
+                continue;
+            }
+            let mut props = properties(self.bus, owner, path.as_str(), SESSION).await?;
+            let actual_id: String = property(&mut props, "Id")?;
+            let user: (u32, OwnedObjectPath) = property(&mut props, "User")?;
+            let kind: String = property(&mut props, "Type")?;
+            let incarnation: u64 = property(&mut props, "TimestampMonotonic")?;
+            if &actual_id != id || user.0 != uid || user.1 != user_path || incarnation == 0 {
+                return Err(BrightnessError::Stale);
+            }
+            match kind.as_str() {
+                "wayland" | "x11" | "mir" => return Err(BrightnessError::Ambiguous),
+                "tty" | "web" | "unspecified" => {}
+                _ => return Err(BrightnessError::Unavailable),
+            }
+            others.push(NongraphicalSession {
+                entry: (id.clone(), path.clone()),
+                kind,
+                incarnation,
+            });
+        }
+        let selected = self
+            .active_session(owner, uid, &election.display.1, Some(&election))
+            .await?;
+        // The actual eligibility reads above may have crossed an election
+        // or roster replacement. Verify the exact current endpoint again.
+        if self.read_user_election(owner, uid, &user_path).await? != election
+            || self.auto_session(owner).await? != selected.path
+        {
+            return Err(BrightnessError::Stale);
+        }
+        Ok(ElectedSession {
+            election,
+            others,
+            selected,
         })
     }
 
@@ -387,6 +581,60 @@ async fn bounded<T>(
         Err(timeout)
     })
     .await
+}
+
+fn concrete_session_path(path: &OwnedObjectPath) -> bool {
+    path.as_str()
+        .strip_prefix("/org/freedesktop/login1/session/")
+        .is_some_and(|name| {
+            !name.is_empty() && !name.contains('/') && !matches!(name, "auto" | "self")
+        })
+}
+
+/// PID zero resolves the sender, not an environment-selected session. Only
+/// logind's authenticated NoSessionForPID means user-service activation may
+/// need the separate elected-display lookup. Generic failure/denial is not
+/// absence and cannot select another route.
+async fn caller_session(bus: &Connection, owner: &str) -> Result<Option<OwnedObjectPath>> {
+    if bus.is_closed() {
+        return Err(BrightnessError::Unavailable);
+    }
+    match bus
+        .call_method(
+            Some(owner),
+            MANAGER_PATH,
+            Some(MANAGER),
+            "GetSessionByPID",
+            &(0u32,),
+        )
+        .await
+    {
+        Ok(reply) => {
+            if reply
+                .header()
+                .sender()
+                .is_none_or(|sender| sender.as_str() != owner)
+            {
+                return Err(BrightnessError::Stale);
+            }
+            let path = decode(&reply)?;
+            if !concrete_session_path(&path) {
+                return Err(BrightnessError::Malformed);
+            }
+            Ok(Some(path))
+        }
+        Err(zbus::Error::MethodError(name, _, ref reply))
+            if name.as_str() == "org.freedesktop.login1.NoSessionForPID"
+                && reply
+                    .header()
+                    .sender()
+                    .is_some_and(|sender| sender.as_str() == owner)
+                && !bus.is_closed() =>
+        {
+            Ok(None)
+        }
+        Err(_) => Err(BrightnessError::Unavailable),
+    }
 }
 
 async fn current_owner(bus: &Connection, service: &str) -> Result<String> {
